@@ -1,0 +1,24 @@
+/** Vai trò người dùng; khớp `backend/app/core/roles.py`. */
+export type Role = 'ADMIN' | 'HR' | 'MANAGER' | 'EMPLOYEE'
+
+/** Thông tin phiên của người đang đăng nhập (`GET /auth/me`). */
+export interface Me {
+  id: string
+  employee_code: string
+  full_name: string
+  email: string
+  role: Role
+  department_id: string | null
+  /** true ⇒ phải đổi mật khẩu tạm trước khi dùng các chức năng khác. */
+  must_change_password: boolean
+}
+
+export interface LoginPayload {
+  email: string
+  password: string
+}
+
+export interface ChangePasswordPayload {
+  current_password: string
+  new_password: string
+}

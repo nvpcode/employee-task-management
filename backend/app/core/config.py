@@ -1,0 +1,44 @@
+"""Cấu hình ứng dụng, đọc từ biến môi trường hoặc file `.env` (xem docs/spec.md §9.1).
+
+Mọi bí mật (JWT, SMTP...) chỉ lấy từ môi trường, không hardcode và không commit.
+"""
+
+from functools import lru_cache
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Toàn bộ cấu hình runtime của backend; tên field khớp tên biến môi trường (không phân biệt hoa thường)."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    app_env: str = "development"
+    app_timezone: str = "Asia/Ho_Chi_Minh"  # múi giờ nghiệp vụ, dùng cho mọi quy tắc ngày/giờ
+
+    mongodb_uri: str = "mongodb://mongo:27017"
+    mongodb_db: str = "employee_task_management"
+    redis_url: str = "redis://redis:6379/0"
+
+    frontend_base_url: str = "http://localhost:5173"  # origin duy nhất được CORS cho phép
+
+    # Phiên đăng nhập (spec §3.1)
+    jwt_secret: str = Field(min_length=32)  # bắt buộc, tối thiểu 32 ký tự; không có giá trị mặc định
+    jwt_expire_minutes: int = 480  # thời hạn phiên (phút)
+    cookie_secure: bool = False  # production phải bật (chỉ gửi cookie qua HTTPS)
+
+    # Khóa tài khoản khi đăng nhập sai liên tiếp (spec §3.1)
+    login_max_failed_attempts: int = 5
+    login_lock_minutes: int = 15
+
+    # Tài khoản ADMIN khởi tạo bởi `python -m app.cli.seed_admin` (spec §13.2)
+    seed_admin_email: str | None = None
+    seed_admin_password: str | None = None
+    seed_admin_name: str = "Quản trị hệ thống"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Trả về Settings dùng chung (khởi tạo một lần); test có thể gọi `get_settings.cache_clear()`."""
+    return Settings()

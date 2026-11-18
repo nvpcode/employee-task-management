@@ -1,0 +1,39 @@
+import { createBrowserRouter } from 'react-router-dom'
+
+import { AppShell } from '@/components/layout/AppShell'
+import { RequireAuth, RequireRole } from '@/features/auth'
+import { ChangePasswordPage } from '@/pages/ChangePasswordPage'
+import { DashboardPage } from '@/pages/DashboardPage'
+import { DepartmentsPage } from '@/pages/DepartmentsPage'
+import { EmployeesPage } from '@/pages/EmployeesPage'
+import { LoginPage } from '@/pages/LoginPage'
+import { NotFoundPage } from '@/pages/NotFoundPage'
+
+/**
+ * Bảng route của ứng dụng. Thêm trang mới: thêm route ở đây và một mục ở `components/layout/nav-items.ts`.
+ * Việc ẩn/hiện theo vai trò chỉ là trải nghiệm; quyền thật do backend kiểm tra ở mọi API.
+ */
+export const router = createBrowserRouter([
+  { path: '/login', element: <LoginPage /> },
+  {
+    element: <RequireAuth />,
+    children: [
+      { path: '/change-password', element: <ChangePasswordPage /> },
+      {
+        element: <AppShell />,
+        children: [
+          { path: '/', element: <DashboardPage /> },
+          {
+            element: <RequireRole roles={['ADMIN', 'HR', 'MANAGER']} />,
+            children: [{ path: '/employees', element: <EmployeesPage /> }],
+          },
+          {
+            element: <RequireRole roles={['ADMIN', 'HR']} />,
+            children: [{ path: '/departments', element: <DepartmentsPage /> }],
+          },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <NotFoundPage /> },
+])

@@ -1,7 +1,7 @@
 # SPEC — HỆ THỐNG QUẢN LÝ NHÂN SỰ & DAILY TASK CHECK-IN
 
 > **Tên dự án (tạm thời):** Employee & Daily Task Management System (EDTMS)  
-> **Phiên bản:** 1.1 — 17/11/2026  
+> **Phiên bản:** 1.2 — 17/11/2026 (v1.2: đồng bộ với code Phase 1 — cấu trúc feature-based, mã lỗi bổ sung)  
 > **Ngôn ngữ giao diện:** Tiếng Việt (thiết kế sẵn khả năng đa ngôn ngữ)  
 > **Phạm vi:** Website sử dụng nội bộ doanh nghiệp  
 > **Múi giờ nghiệp vụ mặc định:** `Asia/Ho_Chi_Minh`  
@@ -76,7 +76,7 @@ Xây dựng website để quản lý nhân viên, phòng ban, công việc và c
 - Thêm/sửa/vô hiệu hóa nhân viên, mã nhân viên duy nhất.
 - Thông tin tối thiểu: mã, họ tên, email, phòng ban, chức vụ, quản lý trực tiếp, trạng thái, ngày vào làm, lịch làm việc.
 - Tìm kiếm/lọc theo phòng ban, trạng thái, người quản lý.
-- Không xóa cứng hồ sơ có liên quan đến task/check-in; sử dụng `is_active` hoặc `employment_status`.
+- Không xóa cứng hồ sơ có liên quan đến task/check-in; vô hiệu hóa bằng `status = inactive` (một nguồn sự thật duy nhất, không lưu thêm cờ `is_active` trùng lặp trên nhân viên).
 
 ### 3.3. Quản lý phòng ban
 - CRUD phòng ban; thiết lập người quản lý và danh sách nhân viên.
@@ -216,7 +216,7 @@ Celery Beat ─────┤ lịch kiểm tra
 
 | Collection | Trường chính | Index/constraint quan trọng |
 |---|---|---|
-| `employees` | `employee_code`, `full_name`, `email`, `password_hash`, `role`, `must_change_password`, `department_id`, `manager_id`, `schedule_id`, `status`, `is_active` | unique `email`, unique `employee_code`; index `department_id,status`, `manager_id`, `role` |
+| `employees` | `employee_code`, `full_name`, `email`, `password_hash`, `role`, `must_change_password`, `token_version`, `failed_login_attempts`, `locked_until`, `department_id`, `manager_id`, `schedule_id`, `position`, `hire_date`, `status` (`active`/`inactive`) | unique `email`, unique `employee_code`; index `department_id,status`, `manager_id`, `role` |
 | `departments` | `name`, `code`, `manager_id`, `is_active` | unique `code` |
 | `tasks` | `title`, `description`, `assignee_ids`, `status`, `priority`, `start_at`, `due_at`, `checklist_items` | index `assignee_ids,status`, `due_at`, `department_id` |
 | `daily_checkins` | `employee_id`, `business_date`, `shift_id`, `confirmed_at`, `deadline_at`, `status`, `task_snapshot` | unique `(employee_id,business_date,shift_id)` |
@@ -225,7 +225,7 @@ Celery Beat ─────┤ lịch kiểm tra
 | `leave_requests` | `employee_id`, `from_date`, `to_date`, `day_part`, `type`, `status` | index `(employee_id,status,from_date,to_date)` |
 | `notification_rules` | `code`, `enabled`, `time`, `trigger_basis`, `level`, `recipient_policy` | unique `code` |
 | `notification_logs` | `employee_id`, `business_date`, `rule_id`, `level`, `status`, `attempts`, `provider_message_id` | unique `idempotency_key`; index `business_date,status` |
-| `login_logs` | `user_id`, `logged_in_at`, `ip`, `user_agent` | index `user_id,logged_in_at` |
+| `login_logs` | `user_id`, `email`, `success`, `reason`, `logged_in_at`, `ip`, `user_agent` | index `user_id,logged_in_at` |
 | `audit_logs` | `actor_id`, `action`, `resource`, `resource_id`, `created_at`, `changes` | index `created_at`, `actor_id` |
 
 **Ghi chú:** MVP **gộp tài khoản đăng nhập và hồ sơ nhân viên** vào collection `employees`; mọi tham chiếu nhân viên trong toàn hệ thống (`tasks.assignee_ids`, `daily_checkins.employee_id`, `leave_requests.employee_id`, `login_logs.user_id`, `audit_logs.actor_id`...) dùng thống nhất `employees._id`. `shift_id` dùng giá trị cố định như `default` trong MVP để unique index hoạt động nhất quán. Khi cần tách login khỏi hồ sơ (Phase 5), tách `accounts` tham chiếu ngược `employees._id`.
@@ -348,6 +348,11 @@ Lọc/sắp xếp phía server; mọi list đều phân trang (không trả toà
 | 409 | `DUPLICATE_UNIQUE` | Vi phạm unique (email, employee_code, code) |
 | 422 | `VALIDATION_ERROR` | Sai schema đầu vào |
 | 423 | `ACCOUNT_LOCKED` | Khóa tạm do đăng nhập sai nhiều lần |
+| 401 | `INVALID_CREDENTIALS` | Sai email/mật khẩu hoặc tài khoản bị vô hiệu hóa (cố ý không phân biệt) |
+| 403 | `CSRF_FAILED` | Thiếu/sai mã CSRF với request đổi dữ liệu bằng cookie phiên |
+| 403 | `PASSWORD_CHANGE_REQUIRED` | Còn mật khẩu tạm, phải đổi trước khi dùng chức năng khác |
+| 409 | `DEPARTMENT_HAS_ACTIVE_EMPLOYEES` | Không thể lưu trữ phòng ban khi còn nhân viên đang làm việc |
+| 500 | `INTERNAL_ERROR` | Lỗi hệ thống không lường trước (chi tiết chỉ nằm trong log theo `request_id`) |
 | 429 | `RATE_LIMITED` | Vượt giới hạn tần suất |
 | 200/409 | `NOT_REQUIRED_TODAY` | Không có nghĩa vụ check-in (nghỉ/không ca/inactive) |
 
@@ -454,26 +459,39 @@ employee-task-management/
 │   ├── vite.config.ts
 │   ├── tsconfig.json
 │   └── package.json
-├── backend/
+├── backend/                    # FastAPI — tổ chức theo TÍNH NĂNG (feature-based)
 │   ├── app/
-│   │   ├── api/v1/
-│   │   ├── core/             # config, security, RBAC
-│   │   ├── db/               # MongoDB client, indexes, migrations
-│   │   ├── models/           # Pydantic schemas
-│   │   ├── repositories/
-│   │   ├── services/         # checkin, reminder, employee, task
-│   │   ├── workers/          # celery app, beat schedule, tasks
-│   │   └── main.py
-│   ├── tests/
-│   └── requirements.txt
+│   │   ├── api/v1.py             # gom router các feature dưới /api/v1 (không chứa logic)
+│   │   ├── core/                 # config, security, errors, roles, password policy, logging
+│   │   ├── db/                   # client Mongo, tên collection, index
+│   │   ├── shared/               # kiểu/tiện ích dùng chung >= 2 feature (pagination, object_id...)
+│   │   ├── features/
+│   │   │   ├── auth/             # router, service, deps, schemas, cookies, csrf, login_log_repository
+│   │   │   ├── employees/        # router, service, repository, schemas, permissions, queries, factory
+│   │   │   ├── departments/
+│   │   │   ├── audit/
+│   │   │   ├── health/
+│   │   │   └── …                 # tasks, checkin, notifications (Phase 2–3): mỗi feature một thư mục
+│   │   │       └── tests/        # test đặt cạnh code của feature
+│   │   ├── workers/              # (Phase 3) celery app, beat schedule, tasks
+│   │   ├── cli/                  # seed_admin và các lệnh chạy một lần
+│   │   └── main.py               # chỉ lắp ráp app
+│   ├── pytest.ini
+│   ├── requirements.txt / requirements-dev.txt
+│   └── Dockerfile
 ├── infra/
-│   └── nginx/
-├── scripts/                   # bootstrap, seed, backup, migration
+│   └── nginx/                    # (Production) HTTPS reverse proxy
+├── scripts/                      # backup, restore, migration có version
 ├── docker-compose.yml
 ├── .env.example
-├── spec.md
+├── docs/spec.md
 └── README.md
 ```
+
+**Quy ước tổ chức code** (skill `code-structure`): chia theo tính năng, mỗi file một trách nhiệm (`router`, `service`,
+`repository`, `schemas`, `permissions`...), phụ thuộc một chiều `router → service → repository → db`, code chỉ dùng trong
+một feature thì nằm trong feature đó. `__init__.py` của feature không import `router` để tránh import vòng (`api/v1.py`
+import thẳng `features.<x>.router`).
 
 ## 13. Kiểm thử và tiêu chí nghiệm thu
 
