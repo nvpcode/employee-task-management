@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-18T08:30:31Z",
+  "title": "Design System: EDTMS",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Giấy Ấm",
+        "canonical": "#f6f5f0",
+        "oklch": "oklch(97.0% 0.007 97)",
+        "tonalRamp": [
+          "#161614",
+          "#2e2e2b",
+          "#484844",
+          "#64635f",
+          "#81807c",
+          "#a5a5a0",
+          "#cbcac7",
+          "#efeeec"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Giấy Trắng",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#161616",
+          "#2e2e2e",
+          "#484848",
+          "#636363",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Mực Xanh Rêu",
+        "canonical": "#16302d",
+        "oklch": "oklch(28.7% 0.033 186)",
+        "tonalRamp": [
+          "#0c1917",
+          "#1f3230",
+          "#354d4a",
+          "#4e6a66",
+          "#6b8783",
+          "#91aba7",
+          "#bbd0cd",
+          "#e5f2f0"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Mực Xanh Rêu Nhạt",
+        "canonical": "#4b5d5a",
+        "oklch": "oklch(46.2% 0.023 184)",
+        "tonalRamp": [
+          "#101817",
+          "#24312f",
+          "#3c4b49",
+          "#566865",
+          "#728582",
+          "#97a9a6",
+          "#c0cecb",
+          "#e8f1ef"
+        ]
+      },
+      "placeholder": {
+        "role": "neutral",
+        "displayName": "Gợi Ý",
+        "canonical": "#66776f",
+        "oklch": "oklch(55.3% 0.024 165)",
+        "tonalRamp": [
+          "#111815",
+          "#25312c",
+          "#3d4c45",
+          "#576860",
+          "#74857d",
+          "#99a9a1",
+          "#c1cec8",
+          "#e9f1ed"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Đường Kẻ",
+        "canonical": "#dedcd2",
+        "oklch": "oklch(89.3% 0.014 97)",
+        "tonalRamp": [
+          "#171612",
+          "#2f2e28",
+          "#494840",
+          "#65635b",
+          "#828077",
+          "#a6a59c",
+          "#cccbc4",
+          "#efeeea"
+        ]
+      },
+      "line-soft": {
+        "role": "neutral",
+        "displayName": "Đường Kẻ Nhạt",
+        "canonical": "#e9e7df",
+        "oklch": "oklch(92.7% 0.011 95)",
+        "tonalRamp": [
+          "#171613",
+          "#2f2e29",
+          "#494842",
+          "#65635c",
+          "#828079",
+          "#a6a59e",
+          "#cccac5",
+          "#efeeeb"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Xanh Thông Sớm",
+        "canonical": "#1d5f57",
+        "oklch": "oklch(44.2% 0.067 184)",
+        "tonalRamp": [
+          "#001b18",
+          "#033631",
+          "#17524b",
+          "#317067",
+          "#4f8d84",
+          "#7ab1a8",
+          "#aad5ce",
+          "#dcf5f0"
+        ]
+      },
+      "accent-strong": {
+        "role": "primary",
+        "displayName": "Xanh Thông Sớm Đậm",
+        "canonical": "#154a44",
+        "oklch": "oklch(37.3% 0.056 185)",
+        "tonalRamp": [
+          "#031a18",
+          "#0f3530",
+          "#23514b",
+          "#3c6e67",
+          "#598b84",
+          "#82afa8",
+          "#b0d3cd",
+          "#dff4f0"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Xanh Thông Sớm Nhạt",
+        "canonical": "#dfeeea",
+        "oklch": "oklch(93.7% 0.017 178)",
+        "tonalRamp": [
+          "#121716",
+          "#27302e",
+          "#3f4b48",
+          "#5a6663",
+          "#768480",
+          "#9ba8a4",
+          "#c3cdca",
+          "#eaf0ee"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Thành Công",
+        "canonical": "#17633a",
+        "oklch": "oklch(44.4% 0.099 155)",
+        "tonalRamp": [
+          "#001c0b",
+          "#00381c",
+          "#105631",
+          "#2c734a",
+          "#4c9166",
+          "#77b58c",
+          "#a8d8b7",
+          "#daf7e3"
+        ]
+      },
+      "success-soft": {
+        "role": "status",
+        "displayName": "Thành Công Nhạt",
+        "canonical": "#e1f1e7",
+        "oklch": "oklch(94.3% 0.022 159)",
+        "tonalRamp": [
+          "#121814",
+          "#27302b",
+          "#3f4b44",
+          "#59675f",
+          "#76847b",
+          "#9ba8a0",
+          "#c3cec7",
+          "#eaf0ec"
+        ]
+      },
+      "warning": {
+        "role": "status",
+        "displayName": "Cảnh Báo",
+        "canonical": "#7a4a00",
+        "oklch": "oklch(45.4% 0.100 68)",
+        "tonalRamp": [
+          "#231100",
+          "#432701",
+          "#653e06",
+          "#885718",
+          "#a77439",
+          "#ca9a66",
+          "#e9c39b",
+          "#ffebd7"
+        ]
+      },
+      "warning-soft": {
+        "role": "status",
+        "displayName": "Cảnh Báo Nhạt",
+        "canonical": "#fbeed3",
+        "oklch": "oklch(95.2% 0.038 85)",
+        "tonalRamp": [
+          "#1a150b",
+          "#342d1d",
+          "#504632",
+          "#6d624b",
+          "#8b7f67",
+          "#aea38d",
+          "#d2cab8",
+          "#f3eee3"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Nguy Hiểm",
+        "canonical": "#9f2419",
+        "oklch": "oklch(46.2% 0.161 30)",
+        "tonalRamp": [
+          "#320100",
+          "#5d0000",
+          "#85160d",
+          "#ab3226",
+          "#ce5343",
+          "#f17f6e",
+          "#feb6aa",
+          "#fee9e5"
+        ]
+      },
+      "danger-soft": {
+        "role": "status",
+        "displayName": "Nguy Hiểm Nhạt",
+        "canonical": "#fbe8e5",
+        "oklch": "oklch(94.5% 0.021 28)",
+        "tonalRamp": [
+          "#1b1413",
+          "#362b29",
+          "#524442",
+          "#6f5f5d",
+          "#8c7c79",
+          "#b0a09e",
+          "#d4c7c5",
+          "#f4eceb"
+        ]
+      },
+      "quiet": {
+        "role": "status",
+        "displayName": "Trung Tính",
+        "canonical": "#4b5d5a",
+        "oklch": "oklch(46.2% 0.023 184)",
+        "tonalRamp": [
+          "#101817",
+          "#24312f",
+          "#3c4b49",
+          "#566865",
+          "#728582",
+          "#97a9a6",
+          "#c0cecb",
+          "#e8f1ef"
+        ]
+      },
+      "quiet-soft": {
+        "role": "status",
+        "displayName": "Trung Tính Nhạt",
+        "canonical": "#ebeae3",
+        "oklch": "oklch(93.6% 0.009 100)",
+        "tonalRamp": [
+          "#161613",
+          "#2f2e2a",
+          "#494843",
+          "#64635d",
+          "#81807a",
+          "#a6a59f",
+          "#cbcbc6",
+          "#efeeec"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "Tiêu đề trang, một lần mỗi trang."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Tên hệ thống ở header, tiêu đề phụ."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Nội dung chính và giá trị trong ô nhập (16px)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nhãn trường, nút, mục điều hướng, ô bảng."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Gợi ý, thông tin phụ, tiêu đề cột, nhãn trạng thái."
+      }
+    },
+    "shadows": [
+      {
+        "name": "popover",
+        "value": "0 10px 28px -10px rgba(22, 48, 45, 0.25)",
+        "purpose": "Vùng mở của menu người dùng: thứ nổi lên trên nội dung. Không dùng cho thẻ, bảng, nút."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-standard",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Chuyển trạng thái hover của nút và mục điều hướng (màu, nền, viền). Tôn trọng prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Hành động chính của một màn hình (Đăng nhập, Đặt mật khẩu mới). Vô hiệu hóa chuyển xám trung tính.",
+      "html": "<button class=\"ds-btn-primary\">Đăng nhập</button> <button class=\"ds-btn-primary\" disabled>Đặt mật khẩu mới</button>",
+      "css": ".ds-btn-primary{font-family:var(--font-sans, \"Be Vietnam Pro\", \"Segoe UI\", system-ui, sans-serif);font-size:0.9375rem;font-weight:500;line-height:1.4;height:44px;padding:0 16px;border-radius:6px;cursor:pointer;transition:color 150ms,background-color 150ms,border-color 150ms;display:inline-flex;align-items:center;justify-content:center;border:0;background:var(--color-accent, #1d5f57);color:var(--color-surface, #ffffff);}.ds-btn-primary:hover{background:var(--color-accent-strong, #154a44);}.ds-btn-primary:focus-visible{outline:2px solid var(--color-accent, #1d5f57);outline-offset:2px;}.ds-btn-primary:disabled{background:var(--color-line-soft, #e9e7df);color:var(--color-ink-muted, #4b5d5a);cursor:not-allowed;}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Hành động phụ (Thử lại, Xóa bộ lọc, Đăng xuất trong menu).",
+      "html": "<button class=\"ds-btn-secondary\">Xóa bộ lọc</button>",
+      "css": ".ds-btn-secondary{font-family:var(--font-sans, \"Be Vietnam Pro\", \"Segoe UI\", system-ui, sans-serif);font-size:0.9375rem;font-weight:500;line-height:1.4;height:44px;padding:0 16px;border-radius:6px;cursor:pointer;transition:color 150ms,background-color 150ms,border-color 150ms;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--color-line, #dedcd2);background:var(--color-surface, #ffffff);color:var(--color-ink, #16302d);}.ds-btn-secondary:hover{background:var(--color-canvas, #f6f5f0);}.ds-btn-secondary:focus-visible{outline:2px solid var(--color-accent, #1d5f57);outline-offset:2px;}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Hành động phụ nhẹ, không viền (Không phải bạn? Đăng xuất).",
+      "html": "<button class=\"ds-btn-ghost\">Không phải bạn? Đăng xuất</button>",
+      "css": ".ds-btn-ghost{font-family:var(--font-sans, \"Be Vietnam Pro\", \"Segoe UI\", system-ui, sans-serif);font-size:0.9375rem;font-weight:500;line-height:1.4;height:44px;padding:0 16px;border-radius:6px;cursor:pointer;transition:color 150ms,background-color 150ms,border-color 150ms;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--color-ink-muted, #4b5d5a);}.ds-btn-ghost:hover{background:var(--color-line-soft, #e9e7df);color:var(--color-ink, #16302d);}.ds-btn-ghost:focus-visible{outline:2px solid var(--color-accent, #1d5f57);outline-offset:2px;}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Ô nhập có nhãn luôn hiện, gợi ý hoặc lỗi bên dưới; chữ 16px để iOS không tự phóng to.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-email\">Email công ty</label><input class=\"ds-field-input\" id=\"ds-email\" type=\"email\" placeholder=\"ten@congty.vn\"><p class=\"ds-field-hint\">Dùng email công ty được cấp.</p></div>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;font-family:var(--font-sans, \"Be Vietnam Pro\", \"Segoe UI\", system-ui, sans-serif);max-width:320px;}.ds-field-label{font-size:0.9375rem;font-weight:500;color:var(--color-ink, #16302d);}.ds-field-input{height:44px;border:1px solid var(--color-line, #dedcd2);border-radius:6px;background:var(--color-surface, #ffffff);padding:0 12px;font:inherit;font-size:1rem;color:var(--color-ink, #16302d);caret-color:var(--color-accent, #1d5f57);}.ds-field-input::placeholder{color:var(--color-placeholder, #66776f);opacity:1;}.ds-field-input:focus-visible{outline:2px solid var(--color-accent, #1d5f57);outline-offset:2px;}.ds-field-hint{margin:0;font-size:0.8125rem;color:var(--color-ink-muted, #4b5d5a);}"
+    },
+    {
+      "name": "Navigation Item",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Mục điều hướng cao 44px; mục đang chọn nền xanh thông nhạt, chữ xanh thông đậm.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item\" href=\"#\">Tổng quan</a><a class=\"ds-nav-item ds-nav-item-active\" href=\"#\">Nhân viên</a><a class=\"ds-nav-item\" href=\"#\">Phòng ban</a></nav>",
+      "css": ".ds-nav{display:flex;flex-direction:column;gap:4px;width:200px;font-family:var(--font-sans, \"Be Vietnam Pro\", \"Segoe UI\", system-ui, sans-serif);}.ds-nav-item{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:6px;font-size:0.9375rem;font-weight:500;text-decoration:none;color:var(--color-ink-muted, #4b5d5a);transition:color 150ms,background-color 150ms;}.ds-nav-item:hover{background:var(--color-line-soft, #e9e7df);color:var(--color-ink, #16302d);}.ds-nav-item-active,.ds-nav-item-active:hover{background:var(--color-accent-soft, #dfeeea);color:var(--color-accent-strong, #154a44);}.ds-nav-item:focus-visible{outline:2px solid var(--color-accent, #1d5f57);outline-offset:2px;}"
+    },
+    {
+      "name": "Status Label",
+      "kind": "chip",
+      "refersTo": "status-label-strong",
+      "description": "Nhãn trạng thái luôn có biểu tượng + chữ + màu. Quiet cho trạng thái bình thường, strong cho ngoại lệ.",
+      "html": "<span class=\"ds-status-quiet\"><span class=\"ds-status-quiet-icon\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.5 2.5L16 9.5\"/></svg></span>Đang làm việc</span> <span class=\"ds-status-strong\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8.5 12h7\"/></svg>Đã nghỉ</span>",
+      "css": ".ds-status-quiet,.ds-status-strong{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-family:var(--font-sans, \"Be Vietnam Pro\", \"Segoe UI\", system-ui, sans-serif);font-size:0.8125rem;font-weight:500;line-height:1.4;}.ds-status-quiet{color:var(--color-ink-muted, #4b5d5a);}.ds-status-quiet-icon{display:inline-flex;color:var(--color-success, #17633a);}.ds-status-strong{padding:4px 10px;border-radius:9999px;background:var(--color-quiet-soft, #ebeae3);color:var(--color-quiet, #4b5d5a);}"
+    },
+    {
+      "name": "Inline Alert",
+      "kind": "custom",
+      "refersTo": "alert-danger",
+      "description": "Thông báo lỗi trong form: biểu tượng + câu lỗi + dòng hướng dẫn cách thoát, không chỉ dựa vào màu.",
+      "html": "<div class=\"ds-alert\" role=\"alert\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7.5v5.5M12 16.5h.01\"/></svg><div><p class=\"ds-alert-title\">Email hoặc mật khẩu không đúng.</p><p class=\"ds-alert-hint\">Kiểm tra lại email và mật khẩu. Nếu quên mật khẩu, hãy liên hệ bộ phận Nhân sự.</p></div></div>",
+      "css": ".ds-alert{display:flex;gap:10px;max-width:360px;padding:10px 12px;border-radius:6px;background:var(--color-danger-soft, #fbe8e5);color:var(--color-danger, #9f2419);font-family:var(--font-sans, \"Be Vietnam Pro\", \"Segoe UI\", system-ui, sans-serif);font-size:0.9375rem;}.ds-alert svg{flex:none;margin-top:2px;}.ds-alert-title{margin:0;font-weight:500;}.ds-alert-hint{margin:2px 0 0;font-size:0.8125rem;}"
+    },
+    {
+      "name": "List Row",
+      "kind": "card",
+      "refersTo": "status-label-strong",
+      "description": "Hàng danh sách cho điện thoại: họ tên, mã · vai trò, email và trạng thái ghim bên phải. Nhiều hàng chung một khung, phân cách bằng đường kẻ.",
+      "html": "<ul class=\"ds-rows\"><li class=\"ds-row\"><div class=\"ds-row-main\"><p class=\"ds-row-name\">Nguyễn Thị Lan Anh</p><p class=\"ds-row-meta\">ZT001 · Nhân sự</p><p class=\"ds-row-meta\">lananh@example.com</p></div><span class=\"ds-status-quiet\"><span class=\"ds-status-quiet-icon\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.5 2.5L16 9.5\"/></svg></span>Đang làm việc</span></li></ul>",
+      "css": ".ds-rows{list-style:none;margin:0;padding:0;max-width:360px;border:1px solid var(--color-line, #dedcd2);border-radius:8px;background:var(--color-surface, #ffffff);overflow:hidden;font-family:var(--font-sans, \"Be Vietnam Pro\", \"Segoe UI\", system-ui, sans-serif);}.ds-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px;}.ds-row-name{margin:0;font-weight:500;color:var(--color-ink, #16302d);}.ds-row-meta{margin:0;font-size:0.8125rem;color:var(--color-ink-muted, #4b5d5a);word-break:break-all;}.ds-status-quiet{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:0.8125rem;font-weight:500;color:var(--color-ink-muted, #4b5d5a);}.ds-status-quiet-icon{display:inline-flex;color:var(--color-success, #17633a);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Sổ ghi đầu ngày",
+    "overview": "Giao diện là một cuốn sổ ghi đầu ngày làm việc: ngắn gọn, ngăn nắp, trả lời thẳng thắn câu hỏi \"ai đã xác nhận, ai chưa\". Nền giấy ấm, mực xanh rêu đậm, một màu nhấn duy nhất; mọi thứ khác lùi lại để nội dung và trạng thái đọc được trong vài giây. Hình ảnh dấu hiệu thương hiệu (nửa mặt trời trên đường chân trời) gợi mốc buổi sáng, không trang trí.\n\nĐây là công cụ làm việc, không phải trang giới thiệu. Sự tinh tế nằm ở chi tiết: khoảng cách đều, nhãn luôn hiện, trạng thái luôn rõ, vùng chạm đủ lớn trên điện thoại. Mật độ vừa phải: đủ thoáng để người dùng hằng ngày không mệt, đủ gọn để HR quét danh sách dài.\n\nHệ thống cố ý điềm đạm. Nó không tạo cảm giác bị theo dõi hay bị chấm điểm; trạng thái được nêu trung thực nhưng không bị phóng đại.",
+    "keyCharacteristics": [
+      "Một họ phông (Be Vietnam Pro, đóng gói sẵn), phân cấp bằng cỡ chữ và độ đậm.",
+      "Một màu nhấn (xanh thông), còn lại là trung tính ấm và bộ màu trạng thái.",
+      "Phẳng theo mặc định: phân lớp bằng nền và viền mảnh, bóng chỉ cho thứ nổi lên trên nội dung.",
+      "Trạng thái luôn có biểu tượng + chữ + màu; trạng thái bình thường im lặng, ngoại lệ nổi bật.",
+      "Điện thoại là công dân hạng nhất: vùng chạm 44px, danh sách xếp chồng thay vì bảng bị cắt."
+    ],
+    "rules": [
+      {
+        "name": "Quy tắc Một Giọng",
+        "body": "Màu nhấn xanh thông chỉ dùng cho thứ người dùng có thể hành động hoặc đang ở đó (nút chính, mục đang chọn, liên kết, focus). Không tô màu nhấn lên nội dung tĩnh, tiêu đề hay trang trí; sự hiếm hoi của nó là điểm mấu chốt.",
+        "section": "colors"
+      },
+      {
+        "name": "Quy tắc Ba Kênh",
+        "body": "Trạng thái luôn truyền đạt qua ba kênh cùng lúc: biểu tượng, chữ và màu. Màu không bao giờ là kênh duy nhất.",
+        "section": "colors"
+      },
+      {
+        "name": "Quy tắc Một Họ Phông",
+        "body": "Không thêm họ phông thứ hai. Phân cấp đến từ cỡ chữ, độ đậm và khoảng cách; mã số, mã nhân viên dùng `tabular-nums` để cột số thẳng hàng.",
+        "section": "typography"
+      },
+      {
+        "name": "Quy tắc Phẳng Theo Mặc Định",
+        "body": "Bề mặt phẳng khi nghỉ. Không thêm bóng cho thẻ, bảng hay nút; chỉ thêm khi một thứ thật sự nổi lên trên nội dung.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** giữ một màu nhấn (`#1d5f57`) cho thứ người dùng có thể hành động; phần còn lại dùng trung tính ấm.",
+      "**Do** truyền đạt mọi trạng thái bằng biểu tượng + chữ + màu; để trạng thái bình thường im lặng và làm nổi ngoại lệ.",
+      "**Do** đo độ tương phản bằng số khi đổi màu; chữ thường ≥ 4.5:1.",
+      "**Do** giữ vùng chạm ≥ 44px trên điện thoại và nhãn luôn hiện cho mọi trường nhập.",
+      "**Do** dùng danh sách hàng xếp chồng thay cho bảng khi màn hình hẹp, để không cột nào bị cắt.",
+      "**Do** để Đăng xuất ở menu người dùng trên header; chỉ lặp lại ở màn đổi mật khẩu bắt buộc.",
+      "**Do** giữ giọng văn tiếng Việt rõ ràng, nói tên hành động; lỗi nêu vấn đề và cách thoát."
+    ],
+    "donts": [
+      "**Don't** làm giao diện giống template admin SaaS chung chung: không gradient tím-xanh, không thẻ lồng thẻ, không ô biểu tượng trên mọi tiêu đề.",
+      "**Don't** biến công cụ thành ứng dụng gamification: không huy hiệu, điểm số, bảng xếp hạng hay hiệu ứng pháo hoa khi xác nhận.",
+      "**Don't** dùng màu làm kênh duy nhất cho trạng thái.",
+      "**Don't** thêm bóng đổ cho thẻ, bảng hay nút; bóng chỉ dành cho thứ nổi lên trên nội dung.",
+      "**Don't** thêm họ phông thứ hai hay tải phông từ dịch vụ bên ngoài lúc chạy.",
+      "**Don't** dùng viền trái dày làm điểm nhấn, chữ gradient, hay nhãn nhỏ viết hoa phía trên tiêu đề."
+    ]
+  }
+}

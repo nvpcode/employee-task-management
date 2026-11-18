@@ -7,8 +7,10 @@ Nguồn yêu cầu chính: `docs/spec.md`. Không tự thêm module ngoài MVP k
   Viết/sửa file thì tự do. Commit/push chỉ khi user yêu cầu.
 - Backend Python: tuân theo skill `python-clean-code` (docstring/comment tiếng Việt có dấu) và `refactor-truy-vet`.
 - Cấu trúc code: skill `code-structure` — chia theo tính năng, file nhỏ một trách nhiệm.
-- UI/UX: dùng skill `impeccable` (đã cài global). Ngữ cảnh sản phẩm ở `PRODUCT.md`; token thiết kế (màu, vai trò chữ)
-  ở `frontend/src/styles/index.css`. Quy ước giao diện đã chốt:
+- UI/UX: dùng skill `impeccable` (đã cài global). Ngữ cảnh sản phẩm ở `PRODUCT.md`; hệ thiết kế ở `DESIGN.md`
+  (kèm `.impeccable/design.json`: sắc độ, đoạn HTML/CSS mẫu); token thực thi (màu, vai trò chữ) ở
+  `frontend/src/styles/index.css`. Đổi token thì cập nhật `DESIGN.md` (chạy lại `/impeccable document`).
+  Quy ước giao diện đã chốt:
   - Tông điềm tĩnh, đáng tin; phông Be Vietnam Pro đóng gói sẵn (`styles/fonts.css`), không gọi Google Fonts.
   - Mọi cặp chữ/nền đạt WCAG AA; kiểm tra bằng số khi đổi màu. Trạng thái luôn có biểu tượng + chữ + màu
     (`components/ui/StatusLabel.tsx`), màu không bao giờ là kênh duy nhất.
