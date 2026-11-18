@@ -1,9 +1,11 @@
+import type { ReactNode } from 'react'
+
 import { Button } from './Button'
 
 /** Đang tải dữ liệu. */
 export function LoadingState({ label = 'Đang tải…' }: { label?: string }) {
   return (
-    <div role="status" className="flex items-center justify-center py-16 text-sm text-ink-muted">
+    <div role="status" className="flex items-center justify-center py-16 text-label text-ink-muted">
       {label}
     </div>
   )
@@ -13,7 +15,7 @@ export function LoadingState({ label = 'Đang tải…' }: { label?: string }) {
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div role="alert" className="flex flex-col items-center gap-3 py-16 text-center">
-      <p className="text-sm text-danger">{message}</p>
+      <p className="text-label font-medium text-danger">{message}</p>
       {onRetry && (
         <Button variant="secondary" onClick={onRetry}>
           Thử lại
@@ -23,7 +25,12 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   )
 }
 
-/** Không có dữ liệu để hiển thị. */
-export function EmptyState({ message }: { message: string }) {
-  return <div className="py-16 text-center text-sm text-ink-muted">{message}</div>
+/** Không có dữ liệu để hiển thị; `action` là hướng đi tiếp (ví dụ nút "Xóa bộ lọc"). */
+export function EmptyState({ message, action }: { message: string; action?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-line px-4 py-14 text-center">
+      <p className="max-w-prose text-label text-ink-muted">{message}</p>
+      {action}
+    </div>
+  )
 }

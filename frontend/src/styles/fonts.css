@@ -1,0 +1,12 @@
+/*
+ * Be Vietnam Pro, đóng gói sẵn trong ứng dụng (gói @fontsource, giấy phép OFL-1.1): không gọi Google Fonts lúc chạy,
+ * nên hiển thị giống nhau trên Windows/Mac/Android và dùng được khi mạng nội bộ không ra internet.
+ * Mỗi mức đậm có hai tập con: `latin` (chữ cái cơ bản) và `vietnamese` (dấu thanh/dấu mũ). Trình duyệt chỉ tải
+ * tập con thật sự cần nhờ `unicode-range`. Chỉ nạp 3 mức đậm đang dùng: 400 (thân), 500 (nhãn), 600 (tiêu đề).
+ */
+@import "@fontsource/be-vietnam-pro/latin-400.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-400.css";
+@import "@fontsource/be-vietnam-pro/latin-500.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-500.css";
+@import "@fontsource/be-vietnam-pro/latin-600.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-600.css";

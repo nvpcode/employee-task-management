@@ -1,28 +1,26 @@
-import { Badge } from '@/components/ui/Badge'
+import { ActiveStateLabel } from '@/components/ui/ActiveStateLabel'
 
 import type { Department } from '../types'
 
-/** Bảng phòng ban (chỉ hiển thị; dữ liệu do `DepartmentListView` quản lý). */
+/** Bảng phòng ban cho màn hình rộng (từ `md`); trên điện thoại dùng `DepartmentRows`. */
 export function DepartmentTable({ departments }: { departments: Department[] }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-      <table className="w-full min-w-[480px] text-left text-sm">
-        <thead className="border-b border-line text-ink-muted">
+    <div className="overflow-hidden rounded-lg border border-line bg-surface">
+      <table className="w-full text-left text-label">
+        <thead className="border-b border-line bg-canvas/60 text-meta font-semibold text-ink-muted">
           <tr>
-            <th scope="col" className="px-4 py-3 font-medium">Mã</th>
-            <th scope="col" className="px-4 py-3 font-medium">Tên phòng ban</th>
-            <th scope="col" className="px-4 py-3 font-medium">Trạng thái</th>
+            <th scope="col" className="px-4 py-3">Mã</th>
+            <th scope="col" className="px-4 py-3">Tên phòng ban</th>
+            <th scope="col" className="px-4 py-3">Trạng thái</th>
           </tr>
         </thead>
         <tbody>
           {departments.map((department) => (
-            <tr key={department.id} className="border-b border-line last:border-b-0">
-              <td className="px-4 py-3 text-ink-muted">{department.code}</td>
+            <tr key={department.id} className="border-b border-line last:border-b-0 hover:bg-canvas/50">
+              <td className="px-4 py-3 tabular-nums text-ink-muted">{department.code}</td>
               <td className="px-4 py-3 font-medium text-ink">{department.name}</td>
               <td className="px-4 py-3">
-                <Badge tone={department.is_active ? 'success' : 'neutral'}>
-                  {department.is_active ? 'Đang hoạt động' : 'Đã lưu trữ'}
-                </Badge>
+                <ActiveStateLabel active={department.is_active} activeText="Đang hoạt động" inactiveText="Đã lưu trữ" />
               </td>
             </tr>
           ))}

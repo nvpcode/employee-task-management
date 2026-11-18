@@ -1,26 +1,52 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
 /*
- * Design token của giao diện. Đặt tên theo VAI TRÒ (canvas, ink, accent...) chứ không theo màu cụ thể,
- * để đổi giao diện chỉ cần sửa một chỗ này. Màu chỉ có một điểm nhấn (accent) + màu trạng thái.
+ * Design token của EDTMS. Đặt tên theo VAI TRÒ (canvas, ink, accent...) chứ không theo màu cụ thể, để đổi giao diện
+ * chỉ cần sửa một chỗ này. Tông điềm tĩnh, đáng tin: nền giấy ấm, mực xanh rêu đậm, một màu nhấn teal duy nhất và
+ * một bộ màu trạng thái. Mọi cặp chữ/nền dưới đây đều đạt WCAG AA (>= 4.5:1); đã kiểm tra bằng số, không đoán.
  */
 @theme {
-  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 
-  --color-canvas: #f6f5f1;        /* nền trang */
-  --color-surface: #ffffff;       /* nền thẻ, bảng, form */
-  --color-ink: #1c2321;           /* chữ chính */
-  --color-ink-muted: #5c6663;     /* chữ phụ */
-  --color-line: #e2e0d8;          /* viền, đường kẻ */
+  /* Vai trò chữ (một họ phông, phân cấp bằng cỡ chữ + độ đậm): tiêu đề trang, tiêu đề phụ, thân, nhãn, siêu dữ liệu. */
+  --text-title: 1.625rem;
+  --text-title--line-height: 1.2;
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.35;
+  --text-body: 1rem;
+  --text-body--line-height: 1.55;
+  --text-label: 0.9375rem;
+  --text-label--line-height: 1.4;
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.4;
 
-  --color-accent: #1f6f5c;        /* điểm nhấn: nút chính, liên kết, focus */
-  --color-accent-strong: #185a4a; /* trạng thái hover/active của accent */
-  --color-accent-soft: #e4f0ec;   /* nền nhẹ cho mục đang chọn */
+  --color-canvas: #f6f5f0;          /* nền trang (giấy ấm) */
+  --color-surface: #ffffff;         /* nền thẻ, bảng, form */
+  --color-ink: #16302d;             /* chữ chính (mực xanh rêu) — 14.05:1 trên surface */
+  --color-ink-muted: #4b5d5a;       /* chữ phụ — 6.97:1 trên surface */
+  --color-placeholder: #66776f;     /* gợi ý trong ô nhập — 4.74:1 trên surface */
+  --color-line: #dedcd2;            /* viền, đường kẻ */
+  --color-line-soft: #e9e7df;       /* nền nhẹ, nút vô hiệu hóa */
 
-  --color-danger: #b3261e;
-  --color-danger-soft: #fbeae8;
-  --color-success: #1f7a45;
-  --color-success-soft: #e3f3ea;
+  --color-accent: #1d5f57;          /* điểm nhấn: nút chính, liên kết — 7.43:1 với chữ trắng */
+  --color-accent-strong: #154a44;   /* hover/active của accent */
+  --color-accent-soft: #dfeeea;     /* nền mục đang chọn */
+
+  /* Màu trạng thái: luôn đi kèm biểu tượng + chữ, không bao giờ là kênh duy nhất. */
+  --color-success: #17633a;
+  --color-success-soft: #e1f1e7;
+  --color-warning: #7a4a00;         /* dành cho "trễ" ở Phase 2 */
+  --color-warning-soft: #fbeed3;
+  --color-danger: #9f2419;
+  --color-danger-soft: #fbe8e5;
+  --color-quiet: #4b5d5a;           /* trạng thái trung tính (đã nghỉ, chưa xác nhận) */
+  --color-quiet-soft: #ebeae3;
+}
+
+:root {
+  color-scheme: light;
+  accent-color: var(--color-accent); /* checkbox/radio/ô chọn theo màu nhấn */
 }
 
 html,
@@ -34,11 +60,49 @@ body {
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
   -webkit-font-smoothing: antialiased;
+  text-wrap: pretty;
 }
 
-/* Vòng focus nhìn rõ cho điều hướng bàn phím. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Vòng focus rõ cho điều hướng bàn phím. */
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+/* Những phần trình duyệt tự vẽ cũng thuộc về hệ thiết kế: bôi chọn, con trỏ, gợi ý, thanh cuộn. */
+::selection {
+  background: #bcdcd4;
+  color: var(--color-ink);
+}
+
+input,
+select,
+textarea {
+  caret-color: var(--color-accent);
+}
+
+::placeholder {
+  color: var(--color-placeholder);
+  opacity: 1; /* Firefox mặc định làm mờ placeholder, sẽ kéo độ tương phản xuống dưới 4.5:1 */
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #c3c7bd transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

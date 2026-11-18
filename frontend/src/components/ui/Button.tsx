@@ -8,13 +8,19 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean
 }
 
+// Nút vô hiệu hóa của "primary" dùng màu trung tính (không phải accent nhạt đi) để trông rõ là "chưa sẵn sàng", không phải "hỏng".
 const VARIANT_CLASSES: Record<Variant, string> = {
-  primary: 'bg-accent text-white hover:bg-accent-strong disabled:bg-accent/60',
-  secondary: 'border border-line bg-surface text-ink hover:bg-canvas disabled:text-ink-muted',
-  ghost: 'text-ink-muted hover:bg-canvas hover:text-ink disabled:opacity-60',
+  primary:
+    'bg-accent text-white hover:bg-accent-strong disabled:bg-line-soft disabled:text-ink-muted disabled:hover:bg-line-soft',
+  secondary:
+    'border border-line bg-surface text-ink hover:bg-canvas disabled:bg-line-soft disabled:text-ink-muted',
+  ghost: 'text-ink-muted hover:bg-line-soft hover:text-ink disabled:opacity-60',
 }
 
-/** Nút bấm dùng chung. Mặc định `type="button"` để không vô tình submit form. */
+/**
+ * Nút bấm dùng chung. Mặc định `type="button"` để không vô tình submit form.
+ * Cao 44px trên điện thoại (vùng chạm tối thiểu), 40px từ màn hình `md` trở lên.
+ */
 export function Button({
   variant = 'primary',
   loading = false,
@@ -29,7 +35,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex h-10 items-center justify-center rounded-md px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${className}`}
+      className={`inline-flex h-11 items-center justify-center rounded-md px-4 text-label font-medium transition-colors disabled:cursor-not-allowed md:h-10 ${VARIANT_CLASSES[variant]} ${className}`}
       {...rest}
     >
       {loading ? 'Đang xử lý…' : children}

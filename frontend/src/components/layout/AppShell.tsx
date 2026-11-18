@@ -1,65 +1,38 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Outlet } from 'react-router-dom'
 
-import { Button } from '@/components/ui/Button'
-import { ROLE_LABELS, useCurrentUser, useLogout } from '@/features/auth'
+import { Brand } from './Brand'
+import { MainNav } from './MainNav'
+import { UserMenu } from './UserMenu'
 
-import { NAV_ITEMS } from './nav-items'
-
-function navLinkClass({ isActive }: { isActive: boolean }): string {
-  const base = 'whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors'
-  return isActive ? `${base} bg-accent-soft text-accent-strong` : `${base} text-ink-muted hover:bg-canvas hover:text-ink`
-}
-
-/** Khung giao diện sau đăng nhập: thanh bên (màn hình rộng) hoặc thanh ngang (điện thoại) + vùng nội dung. */
+/**
+ * Khung giao diện sau đăng nhập: header (thương hiệu + menu người dùng) luôn ở trên, bên dưới là điều hướng
+ * (thanh bên trên màn hình rộng, thanh ngang trên điện thoại) và vùng nội dung.
+ */
 export function AppShell() {
-  const me = useCurrentUser()
-  const navigate = useNavigate()
-  const logout = useLogout()
-
-  const items = NAV_ITEMS.filter((item) => !item.roles || item.roles.includes(me.role))
-
-  function handleLogout() {
-    logout.mutate(undefined, { onSettled: () => navigate('/login', { replace: true }) })
-  }
-
-  const nav = (
-    <nav aria-label="Điều hướng chính" className="flex gap-1 md:flex-col">
-      {items.map((item) => (
-        <NavLink key={item.to} to={item.to} end={item.to === '/'} className={navLinkClass}>
-          {item.label}
-        </NavLink>
-      ))}
-    </nav>
-  )
-
   return (
-    <div className="flex min-h-full flex-col md:flex-row">
-      <aside className="border-b border-line bg-surface md:w-60 md:shrink-0 md:border-b-0 md:border-r">
-        <div className="flex items-center justify-between gap-3 px-4 py-3 md:block md:py-5">
-          <span className="text-base font-semibold text-ink">EDTMS</span>
-          <div className="text-right md:mt-6 md:text-left">
-            <p className="text-sm font-medium text-ink">{me.full_name}</p>
-            <p className="text-xs text-ink-muted">{ROLE_LABELS[me.role]}</p>
-          </div>
-        </div>
-        <div className="overflow-x-auto px-2 pb-2 md:px-3 md:pb-4">{nav}</div>
-        <div className="hidden px-3 pb-4 md:block">
-          <Button variant="ghost" className="w-full justify-start" onClick={handleLogout} loading={logout.isPending}>
-            Đăng xuất
-          </Button>
-        </div>
-      </aside>
+    <div className="flex min-h-full flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-20 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2 focus:text-label focus:font-medium focus:text-accent"
+      >
+        Bỏ qua tới nội dung chính
+      </a>
 
-      <main className="flex-1 px-4 py-6 md:px-8 md:py-8">
-        <div className="mx-auto max-w-5xl">
-          <Outlet />
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-line bg-surface px-4 md:px-6">
+        <Brand to="/" />
+        <UserMenu />
+      </header>
+
+      <div className="flex flex-1 flex-col md:flex-row">
+        <div className="border-b border-line bg-surface px-2 py-1.5 md:w-56 md:shrink-0 md:border-b-0 md:border-r md:px-3 md:py-4">
+          <MainNav />
         </div>
-        <div className="mt-8 md:hidden">
-          <Button variant="secondary" onClick={handleLogout} loading={logout.isPending}>
-            Đăng xuất
-          </Button>
-        </div>
-      </main>
+        <main id="main" tabIndex={-1} className="flex-1 px-4 py-6 focus:outline-none md:px-8 md:py-8">
+          <div className="mx-auto max-w-5xl">
+            <Outlet />
+          </div>
+        </main>
+      </div>
     </div>
   )
 }

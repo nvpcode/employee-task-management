@@ -2,24 +2,31 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { Button } from '@/components/ui/Button'
-import { TextField } from '@/components/ui/TextField'
+import { InlineAlert } from '@/components/ui/InlineAlert'
+import { PasswordField } from '@/components/ui/PasswordField'
 import { getErrorMessage } from '@/lib/api/errors'
 
 import { useChangePassword } from '../hooks'
+import { allRulesPassed, evaluatePasswordRules } from '../password-rules'
+import { PasswordRules } from './PasswordRules'
 
-/** Form đổi mật khẩu; kiểm tra khớp "nhập lại" ở client, chính sách độ mạnh do backend quyết định. */
-export function ChangePasswordForm() {
+/**
+ * Form đổi mật khẩu. Quy tắc hiện trực tiếp khi gõ nên người dùng biết còn thiếu gì; nút chỉ bật khi đủ điều kiện.
+ * `isFirstLogin`: đang đổi mật khẩu tạm lần đầu (đổi nhãn ô đầu tiên cho đúng ngữ cảnh).
+ */
+export function ChangePasswordForm({ isFirstLogin }: { isFirstLogin: boolean }) {
   const navigate = useNavigate()
   const changePassword = useChangePassword()
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [confirm, setConfirm] = useState('')
 
-  const mismatch = confirm.length > 0 && next !== confirm
+  const rules = evaluatePasswordRules(next, confirm)
+  const canSubmit = current.length > 0 && allRulesPassed(rules)
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (mismatch) return
+    if (!canSubmit) return
     changePassword.mutate(
       { current_password: current, new_password: next },
       { onSuccess: () => navigate('/', { replace: true }) },
@@ -27,44 +34,35 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-      <TextField
-        label="Mật khẩu hiện tại"
-        type="password"
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+      <PasswordField
+        label={isFirstLogin ? 'Mật khẩu tạm hiện tại' : 'Mật khẩu hiện tại'}
         autoComplete="current-password"
         value={current}
         onChange={(event) => setCurrent(event.target.value)}
         required
       />
-      <TextField
+      <PasswordField
         label="Mật khẩu mới"
-        type="password"
         autoComplete="new-password"
-        hint="Tối thiểu 10 ký tự, gồm cả chữ và số."
         value={next}
         onChange={(event) => setNext(event.target.value)}
         required
       />
-      <TextField
+      <PasswordField
         label="Nhập lại mật khẩu mới"
-        type="password"
         autoComplete="new-password"
-        error={mismatch ? 'Mật khẩu nhập lại chưa khớp.' : undefined}
         value={confirm}
         onChange={(event) => setConfirm(event.target.value)}
         required
       />
-      {changePassword.isError && (
-        <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">
-          {getErrorMessage(changePassword.error)}
-        </p>
-      )}
-      <Button
-        type="submit"
-        loading={changePassword.isPending}
-        disabled={!current || !next || !confirm || mismatch}
-      >
-        Đổi mật khẩu
+
+      <PasswordRules rules={rules} />
+
+      {changePassword.isError && <InlineAlert>{getErrorMessage(changePassword.error)}</InlineAlert>}
+
+      <Button type="submit" loading={changePassword.isPending} disabled={!canSubmit}>
+        Đặt mật khẩu mới
       </Button>
     </form>
   )

@@ -5,7 +5,7 @@ import { EmployeeListView } from '@/features/employees'
 export function EmployeesPage() {
   return (
     <>
-      <PageHeader title="Nhân viên" description="Tra cứu hồ sơ nhân viên theo phạm vi quyền của bạn." />
+      <PageHeader title="Nhân viên" description="Danh sách nhân viên bạn được phép xem." />
       <EmployeeListView />
     </>
   )

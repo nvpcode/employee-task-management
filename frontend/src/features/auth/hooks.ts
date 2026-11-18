@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router-dom'
 
 import { changePassword, fetchMe, login, logout } from './api'
 import type { Me } from './types'
@@ -38,6 +39,16 @@ export function useLogout() {
     // Xóa toàn bộ cache để dữ liệu của người dùng cũ không lộ sang người đăng nhập kế tiếp.
     onSuccess: () => queryClient.clear(),
   })
+}
+
+/** Đăng xuất rồi về trang đăng nhập (kể cả khi gọi API lỗi, vì cookie phía người dùng không còn cần thiết). */
+export function useSignOut() {
+  const navigate = useNavigate()
+  const logout = useLogout()
+  return {
+    signOut: () => logout.mutate(undefined, { onSettled: () => navigate('/login', { replace: true }) }),
+    isPending: logout.isPending,
+  }
 }
 
 export function useChangePassword() {
