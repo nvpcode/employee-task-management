@@ -11,6 +11,7 @@ export interface Employee {
   role: Role
   department_id: string | null
   manager_id: string | null
+  schedule_id: string | null
   position: string | null
   hire_date: string | null
   status: EmploymentStatus
