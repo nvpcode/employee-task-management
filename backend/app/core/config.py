@@ -16,6 +16,8 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     app_timezone: str = "Asia/Ho_Chi_Minh"  # múi giờ nghiệp vụ, dùng cho mọi quy tắc ngày/giờ
+    checkin_deadline: str = "09:00"  # hạn xác nhận mặc định (HH:MM); dùng khi chưa có lịch làm việc mặc định trong DB
+    default_workdays: str = "1,2,3,4,5"  # ngày làm việc mặc định theo ISO (1=Thứ Hai ... 7=Chủ Nhật); Thứ Hai–Thứ Sáu
 
     mongodb_uri: str = "mongodb://mongo:27017"
     mongodb_db: str = "employee_task_management"
@@ -32,10 +34,11 @@ class Settings(BaseSettings):
     login_max_failed_attempts: int = 5
     login_lock_minutes: int = 15
 
-    # Tài khoản ADMIN khởi tạo bởi `python -m app.cli.seed_admin` (spec §13.2)
+    # Dữ liệu khởi tạo bởi `python -m app.cli.seed` (spec §13.2)
     seed_admin_email: str | None = None
     seed_admin_password: str | None = None
     seed_admin_name: str = "Quản trị hệ thống"
+    seed_sample_holidays: bool = False  # true: seed thêm ngày lễ cố định theo dương lịch (HR vẫn phải rà soát lại)
 
 
 @lru_cache

@@ -20,6 +20,35 @@ _INDEXES: dict[str, list[IndexModel]] = {
     collections.DEPARTMENTS: [
         IndexModel([("code", ASCENDING)], unique=True, name="uq_code"),
     ],
+    collections.WORK_SCHEDULES: [
+        IndexModel([("is_active", ASCENDING)], name="ix_is_active"),
+    ],
+    collections.HOLIDAYS: [
+        # Mỗi ngày chỉ có một ngày lễ cho mỗi phạm vi (MVP chỉ có phạm vi `company`).
+        IndexModel([("date", ASCENDING), ("scope", ASCENDING)], unique=True, name="uq_date_scope"),
+    ],
+    collections.LEAVE_REQUESTS: [
+        IndexModel(
+            [("employee_id", ASCENDING), ("status", ASCENDING), ("from_date", ASCENDING), ("to_date", ASCENDING)],
+            name="ix_employee_status_range",
+        ),
+        IndexModel([("status", ASCENDING), ("from_date", DESCENDING)], name="ix_status_from"),
+    ],
+    collections.TASKS: [
+        IndexModel([("assignee_ids", ASCENDING), ("status", ASCENDING)], name="ix_assignee_status"),
+        IndexModel([("due_date", ASCENDING)], name="ix_due_date"),
+        IndexModel([("department_id", ASCENDING)], name="ix_department"),
+        IndexModel([("creator_id", ASCENDING)], name="ix_creator"),
+    ],
+    collections.DAILY_CHECKINS: [
+        # Một nhân viên chỉ có một xác nhận mỗi ngày mỗi ca; đây là chốt chặn cuối cùng cho tính idempotent.
+        IndexModel(
+            [("employee_id", ASCENDING), ("business_date", ASCENDING), ("shift_id", ASCENDING)],
+            unique=True,
+            name="uq_employee_date_shift",
+        ),
+        IndexModel([("business_date", ASCENDING), ("status", ASCENDING)], name="ix_date_status"),
+    ],
     collections.LOGIN_LOGS: [
         IndexModel([("user_id", ASCENDING), ("logged_in_at", DESCENDING)], name="ix_user_time"),
     ],

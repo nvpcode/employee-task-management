@@ -40,6 +40,11 @@ Xây dựng website để quản lý nhân viên, phòng ban, công việc và c
 - **Tạo bản ghi check-in:** `daily_checkins` **chỉ được tạo khi nhân viên bấm Xác nhận** (chỉ chứa `on_time`/`late`). `not_checked_in` và `exempt` là **trạng thái suy ra lúc truy vấn**, không phải document lưu sẵn; xem [§3.5](#35-daily-check-in) và [§7.4](#74-nguyên-tắc-dữ-liệu).
 - **Nghỉ nửa ngày:** MVP **hỗ trợ nghỉ nửa ngày**. Nghỉ buổi sáng (bao trùm thời điểm deadline 09:00) ⇒ `exempt`; nghỉ buổi chiều ⇒ vẫn phải check-in; xem [§3.6](#36-lịch-làm-việc-và-nghỉ-phép).
 
+- **Hạn và ngày bắt đầu của task là NGÀY nghiệp vụ** (`start_date`, `due_date` dạng `YYYY-MM-DD`), không kèm giờ: Daily Check-in chỉ cần biết task nào còn hiệu lực trong ngày. Hạn theo giờ nằm ngoài MVP.
+- **Task "có hiệu lực" trong ngày D** (đưa vào Daily Check-in và snapshot): được giao cho nhân viên, còn phải làm (`todo`/`in_progress`/`blocked`) và đã tới ngày bắt đầu (nếu có). Task quá hạn mà chưa xong vẫn hiện, đánh dấu quá hạn.
+- **Duyệt nghỉ phép một bước:** do quản lý trực tiếp hoặc HR/ADMIN duyệt; không ai tự duyệt đơn của chính mình. Chỉ đơn **đã duyệt** mới làm nhân viên được miễn check-in.
+- **Bản ghi check-in thắng miễn trừ:** nhân viên đã xác nhận rồi mới được duyệt phép (hoặc bị khóa tài khoản) vẫn giữ trạng thái `on_time`/`late` của bản ghi đã có.
+
 ### 1.5. Các quyết định tạm thời cần được chốt với doanh nghiệp
 - **Tiêu chí đúng giờ mặc định:** nhân viên đã xác nhận checklist (không chỉ đăng nhập) trước hoặc bằng 09:00. Có thể cấu hình chế độ chỉ kiểm tra đăng nhập.
 - **Thời điểm tác vụ chạy:** 09:05 để có khoảng đệm xử lý; cấu hình được 09:00 nếu công ty muốn nhắc ngay. Deadline check-in vẫn là 09:00.
@@ -218,7 +223,7 @@ Celery Beat ─────┤ lịch kiểm tra
 |---|---|---|
 | `employees` | `employee_code`, `full_name`, `email`, `password_hash`, `role`, `must_change_password`, `token_version`, `failed_login_attempts`, `locked_until`, `department_id`, `manager_id`, `schedule_id`, `position`, `hire_date`, `status` (`active`/`inactive`) | unique `email`, unique `employee_code`; index `department_id,status`, `manager_id`, `role` |
 | `departments` | `name`, `code`, `manager_id`, `is_active` | unique `code` |
-| `tasks` | `title`, `description`, `assignee_ids`, `status`, `priority`, `start_at`, `due_at`, `checklist_items` | index `assignee_ids,status`, `due_at`, `department_id` |
+| `tasks` | `title`, `description`, `creator_id`, `assignee_ids`, `department_id`, `status`, `priority`, `start_date`, `due_date`, `labels`, `checklist_items` (`id`, `title`, `done`) | index `assignee_ids,status`, `due_date`, `department_id`, `creator_id` |
 | `daily_checkins` | `employee_id`, `business_date`, `shift_id`, `confirmed_at`, `deadline_at`, `status`, `task_snapshot` | unique `(employee_id,business_date,shift_id)` |
 | `work_schedules` | `name`, `weekdays`, `timezone`, `checkin_deadline`, `is_active` | index `is_active` |
 | `holidays` | `date`, `name`, `scope` | unique `(date,scope)` |
@@ -291,14 +296,19 @@ Celery Beat ─────┤ lịch kiểm tra
 | GET | `/api/v1/daily-checkins/today` | Employee | Danh sách task và trạng thái check-in hôm nay |
 | POST | `/api/v1/daily-checkins/confirm` | Employee | Xác nhận checklist ngày hiện tại |
 | GET | `/api/v1/daily-checkins/history` | Theo quyền | Lịch sử xác nhận |
+| GET | `/api/v1/daily-checkins/team-status` | Manager/HR/Admin | Ai đã/chưa xác nhận trong ngày kèm tổng hợp (trạng thái suy ra, không chỉ bản ghi đã có) |
 | GET | `/api/v1/reports/checkin-summary` | Manager/HR/Admin | Tổng hợp check-in |
 | GET | `/api/v1/reports/task-summary` | Manager/HR/Admin | Tổng hợp tiến độ task |
 | GET | `/api/v1/notifications` | Manager/Admin | Lịch sử gửi email theo phạm vi quyền |
 | GET/PATCH | `/api/v1/settings/reminders` | Admin | Xem/cập nhật quy tắc nhắc |
 | GET/POST | `/api/v1/leaves` | Theo quyền | Yêu cầu/xem nghỉ phép |
-| POST | `/api/v1/leaves/{id}/approve` | HR/Manager | Duyệt nghỉ phép theo chính sách |
+| POST | `/api/v1/leaves/{id}/approve` | HR/Manager | Duyệt nghỉ phép (quản lý trực tiếp hoặc HR/ADMIN) |
+| POST | `/api/v1/leaves/{id}/reject` | HR/Manager | Từ chối nghỉ phép |
+| POST | `/api/v1/leaves/{id}/cancel` | Chủ đơn/HR | Hủy đơn đang chờ hoặc đã duyệt |
 | GET/POST | `/api/v1/work-schedules` | HR/Admin | Lịch làm việc chuẩn và override |
-| GET/POST | `/api/v1/holidays` | HR/Admin | Ngày lễ/ngày nghỉ công ty |
+| PATCH | `/api/v1/work-schedules/{id}` | HR/Admin | Cập nhật, đặt mặc định hoặc ngừng lịch |
+| GET/POST | `/api/v1/holidays` | Mọi người xem; HR/Admin thêm | Ngày lễ/ngày nghỉ công ty |
+| DELETE | `/api/v1/holidays/{id}` | HR/Admin | Xóa ngày lễ |
 | PATCH | `/api/v1/tasks/{id}/checklist` | Theo quyền | Thêm/sửa/xóa checklist con của task |
 | GET | `/api/v1/health` | Internal | Healthcheck |
 
@@ -354,7 +364,11 @@ Lọc/sắp xếp phía server; mọi list đều phân trang (không trả toà
 | 409 | `DEPARTMENT_HAS_ACTIVE_EMPLOYEES` | Không thể lưu trữ phòng ban khi còn nhân viên đang làm việc |
 | 500 | `INTERNAL_ERROR` | Lỗi hệ thống không lường trước (chi tiết chỉ nằm trong log theo `request_id`) |
 | 429 | `RATE_LIMITED` | Vượt giới hạn tần suất |
-| 200/409 | `NOT_REQUIRED_TODAY` | Không có nghĩa vụ check-in (nghỉ/không ca/inactive) |
+| 409 | `NOT_REQUIRED_TODAY` | Không có nghĩa vụ check-in hôm nay; `details.reason` = `inactive`/`holiday`/`not_working_day`/`leave` |
+| 409 | `LEAVE_CONFLICT` | Đơn nghỉ trùng thời gian với đơn đang chờ/đã duyệt của cùng người (nghỉ sáng + nghỉ chiều cùng ngày không trùng) |
+| 409 | `LEAVE_NOT_PENDING` | Đơn đã được xử lý, không duyệt/từ chối lại |
+| 409 | `LEAVE_NOT_CANCELLABLE` | Chỉ hủy được đơn đang chờ hoặc đã duyệt |
+| 409 | `DEFAULT_SCHEDULE_REQUIRED` | Không bỏ/ngừng lịch mặc định duy nhất; đặt lịch khác làm mặc định trước |
 
 **Phạm vi RBAC (MVP — một cấp):** MANAGER chỉ thao tác/báo cáo trên nhân viên có `manager_id == current_user._id` (không đệ quy cây tổ chức). HR/ADMIN theo toàn công ty. EMPLOYEE chỉ dữ liệu của chính mình. Truy cập ngoài phạm vi trả `FORBIDDEN_SCOPE` hoặc `NOT_FOUND` theo chính sách thống nhất (mặc định: ẩn tồn tại ⇒ 404).
 
@@ -474,7 +488,7 @@ employee-task-management/
 │   │   │   └── …                 # tasks, checkin, notifications (Phase 2–3): mỗi feature một thư mục
 │   │   │       └── tests/        # test đặt cạnh code của feature
 │   │   ├── workers/              # (Phase 3) celery app, beat schedule, tasks
-│   │   ├── cli/                  # seed_admin và các lệnh chạy một lần
+│   │   ├── cli/                  # seed và các lệnh chạy một lần
 │   │   └── main.py               # chỉ lắp ráp app
 │   ├── pytest.ini
 │   ├── requirements.txt / requirements-dev.txt

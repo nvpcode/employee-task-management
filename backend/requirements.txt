@@ -6,3 +6,4 @@ pymongo>=4.13
 argon2-cffi>=23.1
 PyJWT>=2.9
 email-validator>=2.2
+tzdata>=2024.1  # dữ liệu múi giờ cho zoneinfo: Windows và image python:slim không có sẵn

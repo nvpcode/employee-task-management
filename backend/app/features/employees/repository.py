@@ -3,6 +3,7 @@
 Gồm cả các thao tác trạng thái đăng nhập (đếm sai, khóa, đổi mật khẩu) vì tài khoản và hồ sơ đã gộp (spec v1.1).
 """
 
+from collections.abc import Iterable
 from datetime import datetime
 from typing import Any
 
@@ -13,6 +14,8 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from app.db import collections
 from app.features.employees.schemas import EmploymentStatus
+
+MAX_SCAN = 2000  # chặn trên số nhân viên đọc một lần khi tính trạng thái cả nhóm (quy mô MVP: vài trăm người)
 
 
 class EmployeeRepository:
@@ -46,6 +49,22 @@ class EmployeeRepository:
         total = await self._col.count_documents(query)
         cursor = self._col.find(query).sort("employee_code", ASCENDING).skip(skip).limit(limit)
         return await cursor.to_list(length=limit), total
+
+    async def get_many(self, employee_ids: Iterable[ObjectId]) -> list[dict[str, Any]]:
+        """Nạp nhiều nhân viên trong một truy vấn (tránh N+1 khi ghép tên người vào danh sách)."""
+        ids = list(employee_ids)
+        if not ids:
+            return []
+        return await self._col.find({"_id": {"$in": ids}}).to_list(length=len(ids))
+
+    async def find_ids_by_manager(self, manager_id: ObjectId) -> list[ObjectId]:
+        """Id các nhân viên báo cáo trực tiếp cho một quản lý (phạm vi RBAC một cấp, docs/spec.md §8.2)."""
+        docs = await self._col.find({"manager_id": manager_id}, {"_id": 1}).to_list(length=None)
+        return [doc["_id"] for doc in docs]
+
+    async def find_many(self, query: dict[str, Any], limit: int = MAX_SCAN) -> list[dict[str, Any]]:
+        """Toàn bộ nhân viên khớp bộ lọc theo mã (có chặn trên `limit`), dùng khi cần tính trạng thái cho cả nhóm."""
+        return await self._col.find(query).sort("employee_code", ASCENDING).to_list(length=limit)
 
     async def count_active_in_department(self, department_id: ObjectId) -> int:
         """Số nhân viên đang làm việc trong phòng ban (dùng chặn lưu trữ phòng ban còn người)."""

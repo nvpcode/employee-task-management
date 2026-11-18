@@ -16,6 +16,7 @@ def to_employee_out(doc: dict[str, Any]) -> EmployeeOut:
         role=doc["role"],
         department_id=to_str_id(doc.get("department_id")),
         manager_id=to_str_id(doc.get("manager_id")),
+        schedule_id=to_str_id(doc.get("schedule_id")),
         position=doc.get("position"),
         hire_date=doc.get("hire_date"),
         status=doc["status"],

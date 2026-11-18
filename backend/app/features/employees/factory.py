@@ -19,6 +19,7 @@ def new_employee_document(
     now: datetime,
     department_id: ObjectId | None = None,
     manager_id: ObjectId | None = None,
+    schedule_id: ObjectId | None = None,
     position: str | None = None,
     hire_date: str | None = None,
     must_change_password: bool = True,
@@ -33,7 +34,7 @@ def new_employee_document(
         "must_change_password": must_change_password,  # nhân viên mới bắt buộc đổi mật khẩu lần đầu
         "department_id": department_id,
         "manager_id": manager_id,
-        "schedule_id": None,  # gán ở Phase 2 khi có lịch làm việc
+        "schedule_id": schedule_id,  # None = dùng lịch làm việc mặc định
         "position": position,
         "hire_date": hire_date,
         "status": EmploymentStatus.ACTIVE.value,

@@ -31,6 +31,7 @@ class EmployeeCreate(BaseModel):
     role: Role = Role.EMPLOYEE
     department_id: ObjectIdStr | None = None
     manager_id: ObjectIdStr | None = None
+    schedule_id: ObjectIdStr | None = None  # lịch làm việc riêng; bỏ trống = dùng lịch mặc định
     position: str | None = Field(default=None, max_length=120)  # chức vụ
     hire_date: date | None = None
 
@@ -45,6 +46,7 @@ class EmployeeUpdate(BaseModel):
     role: Role | None = None
     department_id: ObjectIdStr | None = None
     manager_id: ObjectIdStr | None = None
+    schedule_id: ObjectIdStr | None = None  # null = quay về lịch mặc định
     position: str | None = Field(default=None, max_length=120)
     hire_date: date | None = None
     status: EmploymentStatus | None = None
@@ -77,6 +79,7 @@ class EmployeeOut(BaseModel):
     role: Role
     department_id: str | None
     manager_id: str | None
+    schedule_id: str | None
     position: str | None
     hire_date: str | None  # YYYY-MM-DD
     status: EmploymentStatus

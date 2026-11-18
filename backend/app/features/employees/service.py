@@ -23,6 +23,7 @@ from app.features.employees.mappers import to_employee_out
 from app.features.employees.permissions import can_assign_role, can_modify_account, can_view_employee
 from app.features.employees.queries import build_employee_query
 from app.features.employees.repository import EmployeeRepository
+from app.features.schedules.repository import ScheduleRepository
 from app.features.employees.schemas import (
     EmployeeCreate,
     EmployeeListQuery,
@@ -48,10 +49,12 @@ class EmployeeService:
         self,
         employees: EmployeeRepository,
         departments: DepartmentRepository,
+        schedules: ScheduleRepository,
         audit: AuditLogger,
     ) -> None:
         self._employees = employees
         self._departments = departments
+        self._schedules = schedules
         self._audit = audit
 
     async def list_employees(
@@ -88,7 +91,9 @@ class EmployeeService:
         validate_password_policy(data.password)
         department_id = to_object_id(data.department_id)
         manager_id = to_object_id(data.manager_id)
+        schedule_id = to_object_id(data.schedule_id)
         await self._validate_references(department_id, manager_id)
+        await self._validate_schedule(schedule_id)
 
         password_hash = await asyncio.to_thread(hash_password, data.password)  # Argon2 tốn CPU, tránh chặn event loop
         document = new_employee_document(
@@ -100,6 +105,7 @@ class EmployeeService:
             now=utcnow(),
             department_id=department_id,
             manager_id=manager_id,
+            schedule_id=schedule_id,
             position=data.position,
             hire_date=data.hire_date.isoformat() if data.hire_date else None,
         )
@@ -135,6 +141,7 @@ class EmployeeService:
 
         fields = self._to_storage_fields(changes)
         await self._validate_references(fields.get("department_id"), fields.get("manager_id"), self_id=target["_id"])
+        await self._validate_schedule(fields.get("schedule_id"))
 
         audit_changes = diff_changes(target, fields)
         fields["updated_at"] = utcnow()
@@ -176,10 +183,18 @@ class EmployeeService:
     def _to_storage_fields(changes: dict[str, Any]) -> dict[str, Any]:
         """Đổi các trường tham chiếu từ chuỗi sang ObjectId để lưu DB."""
         fields = dict(changes)
-        for key in ("department_id", "manager_id"):
+        for key in ("department_id", "manager_id", "schedule_id"):
             if key in fields:
                 fields[key] = to_object_id(fields[key])
         return fields
+
+    async def _validate_schedule(self, schedule_id: ObjectId | None) -> None:
+        """Lịch làm việc riêng (nếu có) phải tồn tại và đang hoạt động."""
+        if schedule_id is None:
+            return
+        schedule = await self._schedules.get_by_id(schedule_id)
+        if schedule is None or not schedule.get("is_active", False):
+            raise validation_error("Lịch làm việc không tồn tại hoặc đã ngừng sử dụng.", {"field": "schedule_id"})
 
     async def _validate_references(
         self,

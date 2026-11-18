@@ -35,4 +35,4 @@ Nguồn yêu cầu chính: `docs/spec.md`. Không tự thêm module ngoài MVP k
 ## Lệnh (chỉ chạy khi được user cho phép)
 - Backend test: `cd backend && pytest`
 - Frontend kiểm tra kiểu: `cd frontend && npm run typecheck`
-- Chạy cả hệ thống: `docker compose up --build`; tạo ADMIN: `docker compose exec backend python -m app.cli.seed_admin`
+- Chạy cả hệ thống: `docker compose up --build`; tạo ADMIN: `docker compose exec backend python -m app.cli.seed`

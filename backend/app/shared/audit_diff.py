@@ -5,13 +5,18 @@ from typing import Any
 from bson import ObjectId
 
 
+def _plain(value: Any) -> Any:
+    """Đổi ObjectId (kể cả trong danh sách) sang chuỗi để audit lưu dạng JSON-thân thiện."""
+    if isinstance(value, ObjectId):
+        return str(value)
+    if isinstance(value, list):
+        return [_plain(item) for item in value]
+    return value
+
+
 def diff_changes(before: dict[str, Any], fields: dict[str, Any]) -> dict[str, Any]:
     """Trả về `{field: {"from": giá trị cũ, "to": giá trị mới}}` cho các trường trong `fields`.
 
-    ObjectId được đổi sang chuỗi để lưu audit dạng JSON-thân thiện; không dùng cho trường nhạy cảm (mật khẩu).
+    Không dùng cho trường nhạy cảm (mật khẩu).
     """
-
-    def plain(value: Any) -> Any:
-        return str(value) if isinstance(value, ObjectId) else value
-
-    return {key: {"from": plain(before.get(key)), "to": plain(value)} for key, value in fields.items()}
+    return {key: {"from": _plain(before.get(key)), "to": _plain(value)} for key, value in fields.items()}

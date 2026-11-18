@@ -19,11 +19,15 @@ nhắc người chưa xác nhận và cung cấp dashboard/báo cáo cho HR, Man
 
 ## Trạng thái
 
-**Phase 1 — Foundation** (đã viết code, chưa chạy thử): đăng nhập/đăng xuất, đổi mật khẩu, khóa tài khoản khi sai nhiều
-lần, phân quyền RBAC, danh sách + tạo/sửa nhân viên và phòng ban (API), audit log, giao diện đăng nhập + danh sách.
+**Phase 1 — Foundation** (xong): đăng nhập/đăng xuất, đổi mật khẩu, khóa tài khoản, RBAC, nhân viên, phòng ban, audit log; giao diện đăng nhập, đổi mật khẩu bắt buộc, danh sách.
 
-Chưa có: form tạo/sửa nhân viên/phòng ban trên giao diện, Daily Check-in, task, email nhắc (Phase 2–3), quên mật khẩu
-bằng email, rate limit toàn cục bằng Redis.
+**Phase 2 — Task & Check-in** (backend xong và đã kiểm chứng; giao diện đang làm): lịch làm việc, ngày lễ, nghỉ phép
+(kể cả nửa ngày, duyệt một bước), task + checklist con, Daily Check-in (hôm nay, xác nhận idempotent, lịch sử,
+trạng thái cả nhóm). Trạng thái `not_checked_in`/`exempt` được **suy ra** bằng một hàm thuần duy nhất
+(`backend/app/features/checkins/rules.py`).
+
+Chưa có: giao diện Phase 2 (trang Daily Check-in, việc của tôi, quản lý task, nghỉ phép, danh sách chưa xác nhận),
+email nhắc tự động (Phase 3), dashboard/báo cáo (Phase 4), quên mật khẩu bằng email, rate limit toàn cục bằng Redis.
 
 ## Chạy bằng Docker
 
@@ -31,7 +35,7 @@ bằng email, rate limit toàn cục bằng Redis.
 cp .env.example .env
 # Điền JWT_SECRET (>= 32 ký tự ngẫu nhiên), SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD
 docker compose up --build
-docker compose exec backend python -m app.cli.seed_admin   # tạo ADMIN đầu tiên (idempotent)
+docker compose exec backend python -m app.cli.seed   # tạo ADMIN và lịch làm việc mặc định (idempotent)
 ```
 
 Mở http://localhost:8080 và đăng nhập bằng tài khoản ADMIN vừa tạo (bắt buộc đổi mật khẩu ở lần đầu).
