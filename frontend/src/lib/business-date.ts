@@ -38,3 +38,16 @@ export function formatClock(iso: string): string {
     timeZone: BUSINESS_TIMEZONE,
   }).format(new Date(iso))
 }
+
+/** Ngày hôm nay (`YYYY-MM-DD`) theo giờ nghiệp vụ, dùng cho so sánh ngày phía giao diện (gợi ý, ẩn nút). Quyết định thật do máy chủ. */
+export function todayInBusinessTz(): string {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: BUSINESS_TIMEZONE }).format(new Date())
+}
+
+/** Thời điểm UTC (ISO) → `18/11 10:30` theo giờ nghiệp vụ. */
+export function formatDateTime(iso: string): string {
+  const date = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', timeZone: BUSINESS_TIMEZONE }).format(
+    new Date(iso),
+  )
+  return `${date} ${formatClock(iso)}`
+}

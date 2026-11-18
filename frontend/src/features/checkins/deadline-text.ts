@@ -17,6 +17,14 @@ export function formatDeadline(deadlineAt: string, minutesLeft: number): string 
   return minutesLeft > 0 ? `${base} · ${formatTimeLeft(minutesLeft)}` : base
 }
 
+/** Lý do miễn trừ dạng ngắn cho danh sách nhóm. */
+export const EXEMPT_REASON_LABEL: Record<ExemptReason, string> = {
+  inactive: 'đã nghỉ việc',
+  holiday: 'ngày lễ',
+  not_working_day: 'không làm việc',
+  leave: 'nghỉ phép',
+}
+
 export const EXEMPT_REASON_TEXT: Record<ExemptReason, string> = {
   inactive: 'Tài khoản của bạn đang ngừng hoạt động nên không cần xác nhận.',
   holiday: 'Hôm nay là ngày nghỉ lễ của công ty nên bạn không cần xác nhận.',

@@ -7,7 +7,14 @@ from fastapi import APIRouter, Depends, Query, status
 from app.core.principal import AuthUser
 from app.features.auth.deps import get_active_user
 from app.features.leaves.deps import get_leave_service
-from app.features.leaves.schemas import LeaveCreate, LeaveDecision, LeaveListQuery, LeaveOut
+from app.features.leaves.schemas import (
+    LeaveCreate,
+    LeaveDecision,
+    LeaveListQuery,
+    LeaveOut,
+    LeavePreviewOut,
+    LeavePreviewQuery,
+)
 from app.features.leaves.service import LeaveService
 from app.shared.pagination import Page, PageParams
 
@@ -26,6 +33,14 @@ async def list_leaves(
 ) -> Page[LeaveOut]:
     """Danh sách đơn nghỉ theo phạm vi quyền (HR/ADMIN: tất cả; MANAGER: nhóm mình; EMPLOYEE: của mình)."""
     return await service.list_leaves(actor, filters, params)
+
+
+@router.get("/preview", response_model=LeavePreviewOut)
+async def preview_leave(
+    query: Annotated[LeavePreviewQuery, Query()], actor: ActiveUser, service: Service
+) -> LeavePreviewOut:
+    """Xem trước số ngày làm việc bị trừ của một khoảng nghỉ (theo lịch của chính người gọi và ngày lễ công ty)."""
+    return await service.preview(actor, query)
 
 
 @router.post("", response_model=LeaveOut, status_code=status.HTTP_201_CREATED)
@@ -51,6 +66,8 @@ async def reject_leave(
 
 
 @router.post("/{leave_id}/cancel", response_model=LeaveOut)
-async def cancel_leave(leave_id: str, actor: ActiveUser, service: Service) -> LeaveOut:
-    """Hủy đơn (chủ đơn hoặc HR/ADMIN)."""
-    return await service.cancel(actor, leave_id)
+async def cancel_leave(
+    leave_id: str, actor: ActiveUser, service: Service, body: LeaveDecision | None = None
+) -> LeaveOut:
+    """Hủy đơn. Chủ đơn hủy đơn đã duyệt chỉ được trước ngày nghỉ; HR/ADMIN hủy đơn đã bắt đầu phải kèm `note`."""
+    return await service.cancel(actor, leave_id, body.note if body else None)

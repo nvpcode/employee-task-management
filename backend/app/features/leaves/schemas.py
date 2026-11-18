@@ -30,6 +30,9 @@ class LeaveStatus(StrEnum):
     CANCELLED = "cancelled"
 
 
+MAX_LEAVE_DAYS = 366  # chặn khoảng nghỉ vô lý; giới hạn chặt hơn là chính sách của công ty, chưa chốt
+
+
 class LeaveCreate(BaseModel):
     """Đơn nghỉ phép. `employee_id` bỏ trống là nghỉ cho chính mình; chỉ HR/ADMIN được tạo hộ người khác."""
 
@@ -49,7 +52,39 @@ class LeaveCreate(BaseModel):
             raise ValueError("Ngày kết thúc không được trước ngày bắt đầu.")
         if self.day_part != DayPart.FULL and self.from_date != self.to_date:
             raise ValueError("Nghỉ nửa ngày chỉ áp dụng cho một ngày duy nhất.")
+        if (self.to_date - self.from_date).days >= MAX_LEAVE_DAYS:
+            raise ValueError(f"Một đơn nghỉ tối đa {MAX_LEAVE_DAYS} ngày.")
         return self
+
+
+class LeavePreviewQuery(BaseModel):
+    """Khoảng ngày cần xem trước số ngày làm việc (form xin nghỉ gọi khi người dùng chọn ngày)."""
+
+    from_date: date
+    to_date: date
+    day_part: DayPart = DayPart.FULL
+
+    @model_validator(mode="after")
+    def _validate_range(self) -> "LeavePreviewQuery":
+        if self.to_date < self.from_date:
+            raise ValueError("Ngày kết thúc không được trước ngày bắt đầu.")
+        if (self.to_date - self.from_date).days >= MAX_LEAVE_DAYS:
+            raise ValueError(f"Một đơn nghỉ tối đa {MAX_LEAVE_DAYS} ngày.")
+        return self
+
+
+class SkippedDay(BaseModel):
+    """Một ngày trong khoảng nghỉ không tính là ngày làm việc."""
+
+    date: str
+    reason: str  # `not_working_day` | `holiday`
+
+
+class LeavePreviewOut(BaseModel):
+    """Số ngày làm việc thực sự bị trừ của một đơn, kèm các ngày được bỏ qua và lý do."""
+
+    working_days: float  # nghỉ nửa ngày tính 0.5
+    skipped: list[SkippedDay]
 
 
 class LeaveDecision(BaseModel):
@@ -82,7 +117,12 @@ class LeaveOut(BaseModel):
     reason: str | None
     status: LeaveStatus
     decided_by: str | None
+    decided_by_name: str | None
     decided_at: datetime | None
     decision_note: str | None
+    cancelled_by_name: str | None  # người hủy (chủ đơn hoặc HR/ADMIN), có khi đơn đã hủy
+    cancelled_at: datetime | None
+    cancel_note: str | None
+    is_past: bool  # toàn bộ khoảng nghỉ đã qua so với ngày nghiệp vụ hôm nay (đơn chờ duyệt mà đã qua cần xử lý gấp)
     created_at: datetime
     updated_at: datetime

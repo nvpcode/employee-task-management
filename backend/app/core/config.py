@@ -19,7 +19,10 @@ class Settings(BaseSettings):
     checkin_deadline: str = "09:00"  # hạn xác nhận mặc định (HH:MM); dùng khi chưa có lịch làm việc mặc định trong DB
     default_workdays: str = "1,2,3,4,5"  # ngày làm việc mặc định theo ISO (1=Thứ Hai ... 7=Chủ Nhật); Thứ Hai–Thứ Sáu
 
-    mongodb_uri: str = "mongodb://mongo:27017"
+    # Chính sách nghỉ phép (spec §3.6): HR đổi qua biến môi trường, không viết cứng trong code.
+    leave_sick_backdate_days: int = 3  # nghỉ ốm được xin bù cho tối đa số ngày đã qua này; loại khác không được xin ngày đã qua
+
+    mongodb_uri: str ="mongodb://mongo:27017"
     mongodb_db: str = "employee_task_management"
     redis_url: str = "redis://redis:6379/0"
 

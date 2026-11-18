@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { confirmCheckin, fetchToday } from './api'
+import type { PageParams } from '@/types/api'
+
+import { confirmCheckin, fetchTeamStatus, fetchToday } from './api'
+import type { TeamFilters } from './types'
 
 export const TODAY_QUERY_KEY = ['checkins', 'today'] as const
 
@@ -40,4 +43,17 @@ export function useMinutesToDeadline(serverNow: string, deadlineAt: string, rece
   }, [serverNow, deadlineAt, receivedAt])
 
   return minutes
+}
+
+/**
+ * Trạng thái cả nhóm theo ngày. Tự làm mới mỗi phút để quản lý thấy người vừa xác nhận mà không cần tải lại trang;
+ * giữ dữ liệu cũ trong lúc tải để bảng không nhấp nháy khi đổi bộ lọc.
+ */
+export function useTeamStatus(filters: TeamFilters, page: PageParams) {
+  return useQuery({
+    queryKey: ['checkins', 'team', filters, page],
+    queryFn: ({ signal }) => fetchTeamStatus(filters, page, signal),
+    placeholderData: keepPreviousData,
+    refetchInterval: 60_000,
+  })
 }

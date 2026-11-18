@@ -33,6 +33,10 @@ class LeaveRepository:
             {"_id": leave_id}, {"$set": fields}, return_document=ReturnDocument.AFTER
         )
 
+    async def delete(self, leave_id: ObjectId) -> None:
+        """Xóa hẳn một đơn. Chỉ dùng để rút lại đơn vừa chèn khi phát hiện hai đơn xung đột đua nhau (xem service)."""
+        await self._col.delete_one({"_id": leave_id})
+
     async def search(self, query: dict[str, Any], skip: int, limit: int) -> tuple[list[dict[str, Any]], int]:
         """Danh sách theo bộ lọc, đơn bắt đầu muộn nhất lên đầu; trả `(các bản ghi của trang, tổng số)`."""
         total = await self._col.count_documents(query)

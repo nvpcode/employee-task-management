@@ -113,6 +113,15 @@ Xây dựng website để quản lý nhân viên, phòng ban, công việc và c
 - Thiết lập lịch chuẩn thứ Hai–thứ Sáu và giờ check-in mặc định theo công ty.
 - Cho phép override theo nhân viên/nhóm, ngày lễ và ngày nghỉ được duyệt.
 - **Nghỉ nửa ngày:** `leave_requests` có trường `day_part` (`full` | `morning` | `afternoon`). Nghỉ phủ thời điểm deadline 09:00 (`full` hoặc `morning`) ⇒ `exempt`; nghỉ `afternoon` ⇒ vẫn phải check-in buổi sáng như thường.
+- **Quy tắc gửi đơn** (kiểm tra ở backend, `features/leaves/policy.py`; đổi giá trị qua biến môi trường):
+  - Không xin nghỉ cho ngày đã qua, trừ **nghỉ ốm** được xin bù tối đa `LEAVE_SICK_BACKDATE_DAYS` (mặc định 3) ngày. HR/ADMIN tạo hộ được ngày cũ, việc này ghi `backdated` vào nhật ký. Lý do: đơn duyệt cho ngày đã qua sẽ biến "chưa xác nhận" cũ thành "miễn trừ", làm sai báo cáo.
+  - Khoảng nghỉ phải có ít nhất một **ngày làm việc** (theo lịch của nhân viên, trừ ngày lễ công ty); toàn ngày nghỉ hằng tuần/ngày lễ bị từ chối. Một đơn tối đa 366 ngày (chặn đầu vào vô lý, chưa phải chính sách công ty).
+  - `GET /leaves/preview` trả số ngày làm việc thực sự bị trừ (nghỉ nửa ngày = 0,5) và các ngày bị bỏ qua, để form hiển thị trước khi gửi.
+  - Hai đơn gửi gần như cùng lúc (bấm đúp) không cùng tồn tại: sau khi ghi, đơn kiểm tra lại và đơn có `_id` lớn hơn tự rút lại báo `LEAVE_CONFLICT`.
+- **Quy tắc duyệt/hủy:**
+  - **Từ chối bắt buộc có lý do** (`note`); duyệt thì không bắt buộc.
+  - Chủ đơn hủy đơn chờ duyệt bất cứ lúc nào; hủy đơn **đã duyệt** chỉ được **trước ngày bắt đầu nghỉ**. Từ ngày bắt đầu trở đi chỉ HR/ADMIN hủy và **phải ghi lý do** (`cancel_note`, lưu cùng `cancelled_by`, `cancelled_at`).
+  - Đơn chờ duyệt mà toàn bộ ngày nghỉ đã qua trả `is_past = true`; giao diện cảnh báo và xếp lên đầu danh sách chờ duyệt. Đơn đã xử lý hiển thị người duyệt/hủy và thời điểm.
 - Khi chạy nhắc, chỉ xét nhân viên có nghĩa vụ check-in vào `business_date` tương ứng (đã trừ nghỉ phủ deadline).
 - Trường hợp duyệt phép sau khi đã gửi email: không xóa lịch sử email đã gửi; hiển thị lý do miễn trừ khi báo cáo.
 
@@ -368,6 +377,8 @@ Lọc/sắp xếp phía server; mọi list đều phân trang (không trả toà
 | 409 | `LEAVE_CONFLICT` | Đơn nghỉ trùng thời gian với đơn đang chờ/đã duyệt của cùng người (nghỉ sáng + nghỉ chiều cùng ngày không trùng) |
 | 409 | `LEAVE_NOT_PENDING` | Đơn đã được xử lý, không duyệt/từ chối lại |
 | 409 | `LEAVE_NOT_CANCELLABLE` | Chỉ hủy được đơn đang chờ hoặc đã duyệt |
+| 403 | `FORBIDDEN_SCOPE` (hủy) | Chủ đơn hủy đơn đã duyệt từ ngày bắt đầu nghỉ trở đi: phải liên hệ HR/ADMIN |
+| 422 | `VALIDATION_ERROR` + `details.rule` | `LEAVE_START_DATE` (xin ngày đã qua), `LEAVE_NO_WORKING_DAYS` (không có ngày làm việc), `LEAVE_REJECT_NOTE` (từ chối thiếu lý do), `LEAVE_CANCEL_NOTE` (HR hủy đơn đã bắt đầu thiếu lý do) |
 | 409 | `DEFAULT_SCHEDULE_REQUIRED` | Không bỏ/ngừng lịch mặc định duy nhất; đặt lịch khác làm mặc định trước |
 
 **Phạm vi RBAC (MVP — một cấp):** MANAGER chỉ thao tác/báo cáo trên nhân viên có `manager_id == current_user._id` (không đệ quy cây tổ chức). HR/ADMIN theo toàn công ty. EMPLOYEE chỉ dữ liệu của chính mình. Truy cập ngoài phạm vi trả `FORBIDDEN_SCOPE` hoặc `NOT_FOUND` theo chính sách thống nhất (mặc định: ẩn tồn tại ⇒ 404).

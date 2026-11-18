@@ -26,3 +26,43 @@ export interface ConfirmResult {
   deadline_at: string
   already_confirmed: boolean
 }
+
+export interface TeamStatusItem {
+  employee_id: string
+  employee_code: string
+  full_name: string
+  department_id: string | null
+  status: CheckinStatus
+  exempt_reason: ExemptReason | null
+  is_overdue: boolean
+  confirmed_at: string | null
+  deadline_at: string
+}
+
+/** Tổng hợp theo trạng thái, tính trên cả nhóm (không phụ thuộc bộ lọc trạng thái đang chọn). */
+export interface StatusSummary {
+  total: number
+  not_checked_in: number
+  on_time: number
+  late: number
+  exempt: number
+  /** Số người có nghĩa vụ xác nhận = total - exempt. */
+  required: number
+  on_time_rate: number | null
+}
+
+export interface TeamStatus {
+  business_date: string
+  summary: StatusSummary
+  items: TeamStatusItem[]
+  page: number
+  limit: number
+  total: number
+}
+
+export interface TeamFilters {
+  /** `YYYY-MM-DD`; rỗng = hôm nay. */
+  date: string
+  status: CheckinStatus | ''
+  q: string
+}

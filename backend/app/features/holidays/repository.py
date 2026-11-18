@@ -39,6 +39,11 @@ class HolidayRepository:
         cursor = self._col.find(query).sort("date", ASCENDING).skip(skip).limit(limit)
         return await cursor.to_list(length=limit), total
 
+    async def dates_between(self, from_date: str, to_date: str) -> set[str]:
+        """Các ngày lễ công ty nằm trong `[from_date, to_date]` (dạng `YYYY-MM-DD`), dùng để đếm ngày làm việc."""
+        query = {"scope": SCOPE_COMPANY, "date": {"$gte": from_date, "$lte": to_date}}
+        return {doc["date"] async for doc in self._col.find(query, {"date": 1})}
+
     async def is_holiday(self, iso_date: str) -> bool:
         """Ngày `YYYY-MM-DD` có phải ngày lễ của công ty không."""
         return await self._col.count_documents({"date": iso_date, "scope": SCOPE_COMPANY}, limit=1) > 0
