@@ -2,11 +2,12 @@ import type { CheckinStatus, StatusSummary } from '../types'
 
 type Value = CheckinStatus | ''
 
+/** Thứ tự theo mức cần xử lý (chưa xác nhận, trễ, đúng giờ, miễn trừ), khớp `AttentionFilter` ở Tổng quan. */
 const OPTIONS: ReadonlyArray<{ value: Value; label: string; count: (s: StatusSummary) => number }> = [
   { value: '', label: 'Tất cả', count: (s) => s.total },
   { value: 'not_checked_in', label: 'Chưa xác nhận', count: (s) => s.not_checked_in },
-  { value: 'on_time', label: 'Đúng giờ', count: (s) => s.on_time },
   { value: 'late', label: 'Trễ', count: (s) => s.late },
+  { value: 'on_time', label: 'Đúng giờ', count: (s) => s.on_time },
   { value: 'exempt', label: 'Miễn trừ', count: (s) => s.exempt },
 ]
 

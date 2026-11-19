@@ -81,3 +81,11 @@ reset_password_ip_limit = rate_limit(
     limit=lambda s: s.rate_limit_reset_ip_max,
     window=lambda s: s.rate_limit_reset_ip_window_seconds,
 )
+
+# Bộ đếm riêng cho `reset-password/verify`: mở trang không làm mất lượt gửi mật khẩu mới, nhưng vẫn giới hạn số lần đoán token.
+reset_password_verify_ip_limit = rate_limit(
+    "reset_password_verify_ip",
+    ip_key,
+    limit=lambda s: s.rate_limit_reset_verify_ip_max,
+    window=lambda s: s.rate_limit_reset_verify_ip_window_seconds,
+)

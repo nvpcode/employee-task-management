@@ -60,7 +60,7 @@ Xây dựng website để quản lý nhân viên, phòng ban, công việc và c
 |---|---|
 | `ADMIN` | Cấu hình hệ thống, người dùng, phân quyền, email và toàn bộ dữ liệu |
 | `HR` | Quản lý hồ sơ nhân viên, lịch làm/nghỉ, xem báo cáo nhân sự |
-| `MANAGER` | Quản lý task của nhóm, xem check-in nhóm và báo cáo nhóm |
+| `MANAGER` | Quản lý task của nhóm, xem check-in nhóm và báo cáo nhóm (nhóm = nhân viên trực tiếp, không gồm chính quản lý; trạng thái của mình xem ở màn Hôm nay) |
 | `EMPLOYEE` | Xem/sửa task được cấp quyền, thực hiện check-in, xem lịch sử cá nhân |
 
 **Quy tắc:** API luôn kiểm tra quyền tại backend (RBAC + phạm vi phòng ban/nhóm). Ẩn nút trên frontend không thay thế kiểm tra quyền. Tài khoản không còn hoạt động không được đăng nhập hoặc nhận email nhắc mới.
@@ -107,6 +107,7 @@ Xây dựng website để quản lý nhân viên, phòng ban, công việc và c
 - Ghi `confirmed_at` dạng UTC, `business_date` dạng `YYYY-MM-DD`, `timezone`, `deadline_at` dạng UTC.
 - Mỗi nhân viên chỉ có một bản ghi xác nhận/ngày/ca; yêu cầu lặp trả về kết quả đã tồn tại (idempotent).
 - Việc xác nhận không tự động đánh dấu toàn bộ task là hoàn thành.
+- Màn theo dõi nhóm (Nhóm hôm nay, tổng hợp check-in) của MANAGER chỉ gồm nhân viên trực tiếp, không gồm chính quản lý; quản lý xem trạng thái của mình ở màn Hôm nay.
 - Lịch sử check-in thể hiện ngày, giờ xác nhận, trạng thái đúng/trễ và checklist snapshot.
 
 ### 3.6. Lịch làm việc và nghỉ phép
@@ -387,7 +388,7 @@ Lọc/sắp xếp phía server; mọi list đều phân trang (không trả toà
 | 422 | `VALIDATION_ERROR` + `details.rule` | `LEAVE_START_DATE` (xin ngày đã qua), `LEAVE_NO_WORKING_DAYS` (không có ngày làm việc), `LEAVE_REJECT_NOTE` (từ chối thiếu lý do), `LEAVE_CANCEL_NOTE` (HR hủy đơn đã bắt đầu thiếu lý do) |
 | 409 | `DEFAULT_SCHEDULE_REQUIRED` | Không bỏ/ngừng lịch mặc định duy nhất; đặt lịch khác làm mặc định trước |
 
-**Phạm vi RBAC (MVP — một cấp):** MANAGER chỉ thao tác/báo cáo trên nhân viên có `manager_id == current_user._id` (không đệ quy cây tổ chức). HR/ADMIN theo toàn công ty. EMPLOYEE chỉ dữ liệu của chính mình. Truy cập ngoài phạm vi trả `FORBIDDEN_SCOPE` hoặc `NOT_FOUND` theo chính sách thống nhất (mặc định: ẩn tồn tại ⇒ 404).
+**Phạm vi RBAC (MVP — một cấp):** MANAGER chỉ thao tác/báo cáo trên nhân viên có `manager_id == current_user._id` (không đệ quy cây tổ chức). HR/ADMIN theo toàn công ty. EMPLOYEE chỉ dữ liệu của chính mình. **Màn theo dõi nhóm của MANAGER (Tổng quan check-in, Nhóm hôm nay, báo cáo task theo người phụ trách) chỉ gồm nhân viên báo cáo trực tiếp, không gồm chính quản lý**; quản lý xem trạng thái của mình ở màn Hôm nay. Đơn nghỉ phép, task và nhật ký thông báo vẫn dùng phạm vi "mình + nhóm". Truy cập ngoài phạm vi trả `FORBIDDEN_SCOPE` hoặc `NOT_FOUND` theo chính sách thống nhất (mặc định: ẩn tồn tại ⇒ 404).
 
 ## 9. Scheduler, notification và timezone
 
@@ -453,7 +454,7 @@ FRONTEND_BASE_URL=http://localhost:3000
 - Tổng email nhắc đã gửi, thất bại, bị hủy, cần xử lý thủ công.
 
 ### 10.2. Bộ lọc
-Khoảng ngày, phòng ban, quản lý, nhân viên, trạng thái check-in, trạng thái task. Manager chỉ xem phạm vi nhân viên trực thuộc được cấp quyền.
+Khoảng ngày, phòng ban, quản lý, nhân viên, trạng thái check-in, trạng thái task. Manager chỉ xem phạm vi nhân viên trực thuộc được cấp quyền, không gồm chính mình: số đếm, danh sách "Cần chú ý" và Nhóm hôm nay dùng cùng một tập người. Cột task theo người phụ trách cũng bỏ quản lý; tổng task vẫn gồm task giao cho nhóm và task của chính quản lý.
 
 ### 10.3. Báo cáo
 - Daily check-in report: nhân viên nào chưa xác nhận, xác nhận trễ, thời gian xác nhận.

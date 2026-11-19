@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { ActiveStateLabel } from '@/components/ui/ActiveStateLabel'
 import { Button } from '@/components/ui/Button'
 import { InlineAlert } from '@/components/ui/InlineAlert'
+import { InlineConfirm } from '@/components/ui/InlineConfirm'
 import { ApiError, getErrorMessage } from '@/lib/api/errors'
 
 import { useUpdateDepartment } from '../hooks'
@@ -22,6 +23,23 @@ interface DepartmentStatusControlProps {
 export function DepartmentStatusControl({ department, hasUnsavedChanges, onChanged }: DepartmentStatusControlProps) {
   const update = useUpdateDepartment()
   const [confirming, setConfirming] = useState(false)
+  const toggleRef = useRef<HTMLSpanElement>(null)
+  const errorMessage = update.isError ? getErrorMessage(update.error) : null
+  const errorHint =
+    update.error instanceof ApiError && update.error.code === 'DEPARTMENT_HAS_ACTIVE_EMPLOYEES'
+      ? 'Chuyển hoặc vô hiệu hóa các nhân viên trong phòng ban này ở màn Nhân viên, rồi lưu trữ lại.'
+      : 'Trạng thái chưa được đổi. Thử lại, hoặc tải lại trang nếu lỗi vẫn còn.'
+
+  // Xóa lỗi cũ khi mở/đóng khung để lỗi của lần trước không lọt sang lần xác nhận mới.
+  function openConfirm() {
+    update.reset()
+    setConfirming(true)
+  }
+
+  function closeConfirm() {
+    update.reset()
+    setConfirming(false)
+  }
 
   function change(isActive: boolean) {
     update.mutate(
@@ -48,31 +66,36 @@ export function DepartmentStatusControl({ department, hasUnsavedChanges, onChang
         <p className="max-w-prose text-meta text-ink-muted">Hãy lưu hoặc hủy các thay đổi ở trên trước khi đổi trạng thái.</p>
       )}
 
-      {department.is_active && !confirming && (
-        <div>
-          <Button variant="secondary" disabled={hasUnsavedChanges} onClick={() => setConfirming(true)}>
-            Lưu trữ phòng ban
-          </Button>
-        </div>
-      )}
+      {/* Bọc nút gốc để InlineConfirm trả focus về đây (Button không chuyển tiếp ref). */}
+      <span ref={toggleRef} className="contents">
+        {department.is_active && !confirming && (
+          <div>
+            <Button variant="secondary" disabled={hasUnsavedChanges} onClick={openConfirm}>
+              Lưu trữ phòng ban
+            </Button>
+          </div>
+        )}
+      </span>
 
-      {department.is_active && confirming && (
-        <div className="flex flex-col gap-3 rounded-md bg-warning-soft px-4 py-3 text-warning">
-          <p className="max-w-prose text-label font-medium">Lưu trữ phòng ban {department.name}?</p>
-          <ul className="max-w-prose list-disc pl-5 text-meta">
+      {/* Đặt ngay dưới nút gốc (trong cùng mục) và InlineConfirm tự dời focus vào khung, nên khung luôn nằm trong vùng nhìn thấy. */}
+      {department.is_active && (
+        <InlineConfirm
+          open={confirming}
+          title={`Lưu trữ phòng ban ${department.name}?`}
+          confirmLabel="Xác nhận lưu trữ"
+          pending={update.isPending}
+          error={errorMessage}
+          errorHint={errorHint}
+          onConfirm={() => change(false)}
+          onCancel={closeConfirm}
+          returnFocusRef={toggleRef}
+        >
+          <ul className="list-disc pl-5">
             <li>Phòng ban không còn xuất hiện trong ô chọn khi thêm hoặc sửa nhân viên.</li>
             <li>Chỉ lưu trữ được khi không còn nhân viên đang làm việc trong phòng ban.</li>
             <li>Bạn có thể khôi phục phòng ban bất cứ lúc nào.</li>
           </ul>
-          <div className="flex flex-wrap gap-2">
-            <Button loading={update.isPending} onClick={() => change(false)}>
-              Xác nhận lưu trữ
-            </Button>
-            <Button variant="ghost" disabled={update.isPending} onClick={() => setConfirming(false)}>
-              Giữ nguyên
-            </Button>
-          </div>
-        </div>
+        </InlineConfirm>
       )}
 
       {!department.is_active && (
@@ -86,17 +109,8 @@ export function DepartmentStatusControl({ department, hasUnsavedChanges, onChang
         </div>
       )}
 
-      {update.isError && (
-        <InlineAlert
-          hint={
-            update.error instanceof ApiError && update.error.code === 'DEPARTMENT_HAS_ACTIVE_EMPLOYEES'
-              ? 'Chuyển hoặc vô hiệu hóa các nhân viên trong phòng ban này ở màn Nhân viên, rồi lưu trữ lại.'
-              : 'Trạng thái chưa được đổi. Thử lại, hoặc tải lại trang nếu lỗi vẫn còn.'
-          }
-        >
-          {getErrorMessage(update.error)}
-        </InlineAlert>
-      )}
+      {/* Lỗi của lần xác nhận hiện trong khung; ở đây chỉ còn lỗi khi khung đóng (khôi phục). */}
+      {!confirming && errorMessage && <InlineAlert hint={errorHint}>{errorMessage}</InlineAlert>}
     </section>
   )
 }

@@ -48,9 +48,11 @@ export function TaskTable({ tasks, onEdit }: TaskTableProps) {
               <td className="px-4 py-3">
                 <TaskStatusLabel status={task.status} />
               </td>
-              <td className="px-4 py-2 text-right">
-                <Button variant="ghost" aria-label={`Sửa việc ${task.title}`} onClick={() => onEdit(task)}>
-                  Sửa
+              <td className="whitespace-nowrap px-4 py-2 text-right">
+                {/* Cùng nhãn và kiểu `secondary` với `TaskRows` để nút nhìn ra là nút ở mọi cỡ màn hình; `aria-label`
+                    thêm tên việc vì cả cột có nhiều nút "Sửa việc" giống nhau. */}
+                <Button variant="secondary" aria-label={`Sửa việc ${task.title}`} onClick={() => onEdit(task)}>
+                  Sửa việc
                 </Button>
               </td>
             </tr>

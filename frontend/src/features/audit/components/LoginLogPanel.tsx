@@ -1,6 +1,8 @@
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/Button'
+import { DateRangeFilter, describeDateRange, lastDaysRange, type DateRange } from '@/components/ui/DateRangeFilter'
+import { FilterDisclosure } from '@/components/ui/FilterDisclosure'
 import { Pagination } from '@/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/StatePanels'
 import { TextField } from '@/components/ui/TextField'
@@ -10,7 +12,6 @@ import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { useLoginLogs } from '../hooks'
 import { isRangeValid } from '../labels'
 import type { LoginFilters } from '../types'
-import { DateRangeFields } from './DateRangeFields'
 import { LoginLogRows } from './LoginLogRows'
 import { LoginLogTable } from './LoginLogTable'
 
@@ -22,22 +23,37 @@ const RESULT_OPTIONS: ReadonlyArray<{ value: LoginFilters['result']; label: stri
   { value: 'failed', label: 'Thất bại' },
 ]
 
-/** Phần "Nhật ký đăng nhập": lọc theo email, kết quả và khoảng ngày để phát hiện dò mật khẩu. */
+/**
+ * Mặc định 7 ngày qua (như Nhật ký email), không để trống: nhật ký đăng nhập chỉ tăng, để trống sẽ tải cả lịch sử.
+ * Người dùng vẫn có thể xóa hai ô ngày để xem tất cả nếu chủ động muốn.
+ */
+function defaultRange(): DateRange {
+  return lastDaysRange(7)
+}
+
+/**
+ * Phần "Nhật ký đăng nhập": lọc theo email, kết quả và khoảng ngày để phát hiện dò mật khẩu. Ô email và nút kết quả là
+ * bộ lọc chính nên luôn hiện; chỉ phần ngày thu gọn trên điện thoại.
+ */
 export function LoginLogPanel() {
   const [email, setEmail] = useState('')
   const [result, setResult] = useState<LoginFilters['result']>('')
-  const [range, setRange] = useState({ from: '', to: '' })
+  const [range, setRange] = useState<DateRange>(defaultRange)
   const [page, setPage] = useState(1)
   const debouncedEmail = useDebouncedValue(email)
   const filters: LoginFilters = { email: debouncedEmail, result, from: range.from, to: range.to }
-  const hasFilters = email.trim() !== '' || result !== '' || range.from !== '' || range.to !== ''
+  const defaults = defaultRange()
+  const rangeChanged = range.from !== defaults.from || range.to !== defaults.to
+  const hasOtherFilters = email.trim() !== '' || result !== ''
+  const canReset = rangeChanged || hasOtherFilters
+  const rangeValid = isRangeValid(range.from, range.to)
 
-  const { data, error, isPending, refetch } = useLoginLogs(filters, { page, limit: PAGE_SIZE }, isRangeValid(range.from, range.to))
+  const { data, error, isPending, refetch } = useLoginLogs(filters, { page, limit: PAGE_SIZE }, rangeValid)
 
   function clearFilters() {
     setEmail('')
     setResult('')
-    setRange({ from: '', to: '' })
+    setRange(defaultRange())
     setPage(1)
   }
 
@@ -64,7 +80,7 @@ export function LoginLogPanel() {
         ))}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="max-w-md">
         <TextField
           label="Email"
           type="search"
@@ -75,19 +91,29 @@ export function LoginLogPanel() {
             setPage(1)
           }}
         />
-        <DateRangeFields
-          from={range.from}
-          to={range.to}
+      </div>
+
+      <FilterDisclosure
+        activeCount={rangeChanged ? 1 : 0}
+        summary={describeDateRange(range)}
+        forceOpen={!rangeValid}
+        onReset={canReset ? clearFilters : undefined}
+      >
+        <DateRangeFilter
+          value={range}
           onChange={(next) => {
             setRange(next)
             setPage(1)
           }}
         />
-      </div>
+      </FilterDisclosure>
 
-      {isPending && !data && <LoadingState label="Đang tải nhật ký đăng nhập…" />}
-      {error && !data && <ErrorState message={getErrorMessage(error)} onRetry={() => void refetch()} />}
-      {!isPending && !error && !data && <EmptyState message="Hãy chọn khoảng ngày hợp lệ để xem nhật ký." />}
+      {/* Truy vấn tắt khi ngày kết thúc trước ngày bắt đầu (react-query khi đó vẫn báo `isPending`), nên xét trước. */}
+      {!rangeValid && !data && (
+        <EmptyState message="Ngày kết thúc đang trước ngày bắt đầu. Hãy sửa lại khoảng ngày để xem nhật ký." />
+      )}
+      {rangeValid && isPending && !data && <LoadingState label="Đang tải nhật ký đăng nhập…" />}
+      {rangeValid && error && !data && <ErrorState message={getErrorMessage(error)} onRetry={() => void refetch()} />}
       {data && (
         <>
           {error && (
@@ -97,13 +123,23 @@ export function LoginLogPanel() {
           )}
           {data.items.length === 0 ? (
             <EmptyState
-              message={hasFilters ? 'Không có lần đăng nhập nào khớp bộ lọc hiện tại.' : 'Chưa có lần đăng nhập nào được ghi lại.'}
+              message={hasOtherFilters ? 'Không có lần đăng nhập nào khớp bộ lọc hiện tại.' : 'Chưa có lần đăng nhập nào trong khoảng ngày đã chọn.'}
               action={
-                hasFilters ? (
+                canReset ? (
                   <Button variant="secondary" onClick={clearFilters}>
-                    Xóa bộ lọc
+                    Về mặc định
                   </Button>
-                ) : undefined
+                ) : (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setRange(lastDaysRange(30))
+                      setPage(1)
+                    }}
+                  >
+                    Xem 30 ngày qua
+                  </Button>
+                )
               }
             />
           ) : (

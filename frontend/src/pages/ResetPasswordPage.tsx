@@ -8,10 +8,7 @@ export function ResetPasswordPage() {
       <div className="w-full max-w-md">
         <Brand />
         <div className="mt-6 rounded-lg border border-line bg-surface p-6 sm:p-8">
-          <h1 className="text-title font-semibold text-ink">Đặt mật khẩu mới</h1>
-          <p className="mb-6 mt-1 text-label text-ink-muted">
-            Sau khi đặt xong, bạn sẽ được chuyển về trang đăng nhập và các phiên đăng nhập cũ sẽ bị đăng xuất.
-          </p>
+          {/* Tiêu đề do form tự vẽ: nó phụ thuộc liên kết còn dùng được hay không, trang không biết điều đó. */}
           <ResetPasswordForm />
         </div>
       </div>

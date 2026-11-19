@@ -34,7 +34,7 @@ from app.features.checkins.status_resolver import ResolvedStatus, StatusResolver
 from app.features.employees.queries import build_employee_query
 from app.features.employees.repository import EmployeeRepository
 from app.features.employees.schemas import EmploymentStatus
-from app.features.employees.scope import visible_employee_ids
+from app.features.employees.scope import team_employee_ids, visible_employee_ids
 from app.features.tasks.mappers import task_people_ids, to_task_out
 from app.features.tasks.repository import TaskRepository
 from app.shared.object_id import to_object_id
@@ -165,7 +165,8 @@ class CheckinService:
             status=EmploymentStatus.ACTIVE.value,
             text=filters.q,
         )
-        visible = await visible_employee_ids(actor, self._employees)
+        # Màn nhóm của MANAGER chỉ gồm nhân viên trực tiếp, không gồm chính quản lý (docs/spec.md §2).
+        visible = await team_employee_ids(actor, self._employees)
         if visible is not None:
             query["_id"] = {"$in": visible}
         employees = await self._employees.find_many(query)

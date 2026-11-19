@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Pagination } from '@/components/ui/Pagination'
 import { SelectField } from '@/components/ui/SelectField'
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/StatePanels'
+import { SuccessNotice } from '@/components/ui/SuccessNotice'
 import { TextField } from '@/components/ui/TextField'
 import { getErrorMessage } from '@/lib/api/errors'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
@@ -17,16 +18,18 @@ import { EmployeeTable } from './EmployeeTable'
 const PAGE_SIZE = 20
 
 interface EmployeeListViewProps {
-  /** HR/ADMIN: hiện nút "Thêm nhân viên", nút "Sửa" từng dòng và cột phòng ban/quản lý. */
+  /** HR/ADMIN: hiện nút "Sửa" từng dòng, cột phòng ban/quản lý và lối tạo khi danh sách trống. */
   canManage: boolean
   /** Thông báo kết quả của lần tạo/sửa vừa xong. */
   notice: string | null
+  onDismissNotice: () => void
+  /** Chỉ dùng cho nút trong trạng thái trống; nút "Thêm nhân viên" chính nằm trên header của trang. */
   onCreate: () => void
   onEdit: (employee: Employee) => void
 }
 
 /** Danh sách nhân viên có tìm kiếm, lọc trạng thái và phân trang. Bảng cho màn hình rộng, hàng xếp chồng cho điện thoại. */
-export function EmployeeListView({ canManage, notice, onCreate, onEdit }: EmployeeListViewProps) {
+export function EmployeeListView({ canManage, notice, onDismissNotice, onCreate, onEdit }: EmployeeListViewProps) {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<EmploymentStatus | ''>('')
   const [page, setPage] = useState(1)
@@ -48,14 +51,9 @@ export function EmployeeListView({ canManage, notice, onCreate, onEdit }: Employ
   return (
     <section>
       {notice && (
-        <p role="status" className="mb-4 max-w-prose rounded-md bg-success-soft px-3 py-2.5 text-label font-medium text-success">
+        <SuccessNotice className="mb-4" onDismiss={onDismissNotice}>
           {notice}
-        </p>
-      )}
-      {canManage && (
-        <div className="mb-4">
-          <Button onClick={onCreate}>Thêm nhân viên</Button>
-        </div>
+        </SuccessNotice>
       )}
       <div className="mb-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem]">
         <TextField
@@ -78,7 +76,7 @@ export function EmployeeListView({ canManage, notice, onCreate, onEdit }: Employ
         >
           <option value="">Tất cả</option>
           <option value="active">Đang làm việc</option>
-          <option value="inactive">Đã nghỉ</option>
+          <option value="inactive">Ngừng hoạt động</option>
         </SelectField>
       </div>
 

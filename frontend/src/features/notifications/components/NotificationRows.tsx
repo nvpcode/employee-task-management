@@ -1,17 +1,19 @@
 import { formatDateTime, formatDayMonth } from '@/lib/business-date'
 
-import type { NotificationLog } from '../types'
+import type { NotificationLog, RetryFeedback } from '../types'
 import { NotificationDetail, mentionedText } from './NotificationDetail'
 import { RetryButton } from './RetryButton'
 
 interface NotificationRowsProps {
   items: NotificationLog[]
   retryingId: string | null
+  feedback: Readonly<Record<string, RetryFeedback>>
   onRetry: (log: NotificationLog) => void
+  onDismissFeedback: (log: NotificationLog) => void
 }
 
 /** Danh sách nhật ký cho điện thoại: mỗi thông báo một hàng xếp chồng, không cắt cột. */
-export function NotificationRows({ items, retryingId, onRetry }: NotificationRowsProps) {
+export function NotificationRows({ items, retryingId, feedback, onRetry, onDismissFeedback }: NotificationRowsProps) {
   return (
     <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
       {items.map((log) => {
@@ -35,7 +37,14 @@ export function NotificationRows({ items, retryingId, onRetry }: NotificationRow
                 Gửi lúc <span className="tabular-nums">{formatDateTime(log.sent_at)}</span>
               </p>
             )}
-            <RetryButton log={log} busy={retryingId === log.id} locked={retryingId !== null} onRetry={onRetry} />
+            <RetryButton
+              log={log}
+              busy={retryingId === log.id}
+              locked={retryingId !== null}
+              feedback={feedback[log.id]}
+              onRetry={onRetry}
+              onDismissFeedback={onDismissFeedback}
+            />
           </li>
         )
       })}

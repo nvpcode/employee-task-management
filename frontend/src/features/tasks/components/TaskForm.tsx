@@ -49,7 +49,7 @@ export function TaskForm({ task, onSaved, onCancel }: TaskFormProps) {
   const set = <K extends keyof TaskFormValues>(key: K, value: TaskFormValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }))
 
-  // Người đang được giao nhưng không còn trong danh sách chọn (đã nghỉ, ngoài nhóm) vẫn phải hiện để không vô tình bị gỡ.
+  // Người đang được giao nhưng không còn trong danh sách chọn (tài khoản ngừng hoạt động, ngoài nhóm) vẫn phải hiện để không vô tình bị gỡ.
   const knownIds = new Set(assignees.options.map((option) => option.id))
   const extraAssignees: TaskAssignee[] = (task?.assignees ?? []).filter((assignee) => !knownIds.has(assignee.id))
   const pickerOptions = [...assignees.options, ...extraAssignees]

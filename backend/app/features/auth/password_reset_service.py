@@ -4,6 +4,7 @@ Hai bước tách biệt:
   1. `request_reset`: tạo token cho tài khoản đang hoạt động. Trả None cho mọi trường hợp khác, và nơi gọi PHẢI
      trả cùng một phản hồi cho cả hai nhánh để không lộ tài khoản có tồn tại hay không.
   2. `reset_password`: kiểm tra token một lần, đặt mật khẩu mới, thu hồi phiên cũ.
+Ngoài ra `is_token_usable` cho trang đặt lại kiểm tra liên kết lúc mở mà không tiêu thụ token.
 
 Không ghi token hoặc mật khẩu vào log/audit.
 """
@@ -80,6 +81,19 @@ class PasswordResetService:
             full_name=employee.get("full_name", ""),
             token=token,
         )
+
+    async def is_token_usable(self, token: str) -> bool:
+        """Kiểm tra token có còn đặt lại được mật khẩu không, CHỈ ĐỌC (không tiêu thụ token).
+
+        Dùng khi mở trang đặt lại để báo liên kết hỏng ngay, thay vì để người dùng gõ mật khẩu hai lần rồi mới biết.
+        Trả về bool duy nhất, không phân biệt sai/hết hạn/đã dùng/tài khoản ngừng hoạt động, để không lộ thông tin
+        cho người dò token. Điều kiện khớp `reset_password` (gồm cả trạng thái tài khoản) để form chỉ hiện khi gửi được.
+        """
+        record = await self._resets.find_usable(hash_reset_token(token), utcnow())
+        if record is None:
+            return False
+        employee = await self._employees.get_by_id(record["employee_id"])
+        return employee is not None and employee.get("status") == EmploymentStatus.ACTIVE.value
 
     async def reset_password(self, token: str, new_password: str) -> None:
         """Đặt mật khẩu mới bằng token. Không đăng nhập hộ: người dùng phải đăng nhập lại.

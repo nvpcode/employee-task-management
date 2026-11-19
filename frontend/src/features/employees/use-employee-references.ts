@@ -9,7 +9,7 @@ const REFERENCE_LIMIT = 100
 
 export interface EmployeeReferences {
   departments: Department[]
-  /** Mọi trạng thái, để còn tra được tên quản lý đã nghỉ; ô chọn tự lọc lại người đang làm việc. */
+  /** Mọi trạng thái, để còn tra được tên quản lý có tài khoản ngừng hoạt động; ô chọn tự lọc lại người đang làm việc. */
   employees: Employee[]
   schedules: Schedule[]
   /** true khi có phòng ban/nhân viên/lịch vượt giới hạn một trang nên ô chọn không liệt kê hết. */

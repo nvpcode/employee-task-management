@@ -11,16 +11,27 @@ const COLLAPSED_COUNT = 8
 const SHORT_LABEL: Record<TaskStatus, string> = {
   todo: 'Chưa làm',
   in_progress: 'Đang làm',
-  blocked: 'Vướng',
+  blocked: 'Đang vướng',
   done: 'Xong',
   cancelled: 'Hủy',
 }
 
-function OverdueText({ count }: { count: number }) {
-  return count > 0 ? (
-    <span className="font-medium text-danger">{count} quá hạn</span>
-  ) : (
-    <span className="text-ink-muted">0 quá hạn</span>
+/** `withLabel`: bản xếp chồng không có tiêu đề cột nên cần chữ "quá hạn"; ô bảng chỉ hiện số vì tiêu đề cột đã nói. */
+function OverdueText({ count, withLabel }: { count: number; withLabel?: boolean }) {
+  return <span className="font-medium text-warning">{withLabel ? `${count} quá hạn` : count}</span>
+}
+
+/**
+ * Ô quá hạn trong bảng: bằng 0 thì hiện "—" (bình thường thì im lặng) để mắt chỉ dừng ở các dòng thực sự có việc
+ * quá hạn. Tiêu đề cột đã nói "Quá hạn" nên ô không cần lặp chữ; "—" có tên đọc riêng cho trình đọc màn hình.
+ */
+function OverdueCell({ count }: { count: number }) {
+  if (count > 0) return <OverdueText count={count} />
+  return (
+    <span className="text-ink-muted">
+      <span aria-hidden="true">—</span>
+      <span className="sr-only">Không có việc quá hạn</span>
+    </span>
   )
 }
 
@@ -51,7 +62,7 @@ function GroupTable({ rows }: { rows: TaskGroupRow[] }) {
                 </td>
               ))}
               <td className="px-4 py-3 text-right tabular-nums">
-                <OverdueText count={row.counts.overdue} />
+                <OverdueCell count={row.counts.overdue} />
               </td>
             </tr>
           ))}
@@ -76,9 +87,12 @@ function GroupRows({ rows }: { rows: TaskGroupRow[] }) {
               .map((status) => `${TASK_STATUS_META[status].label} ${row.counts[status]}`)
               .join(' · ') || 'Chưa có việc'}
           </p>
-          <p className="mt-0.5 text-meta tabular-nums">
-            <OverdueText count={row.counts.overdue} />
-          </p>
+          {/* Cùng quy tắc với ô "—" của bảng: chỉ hiện dòng quá hạn khi có, không in "0 quá hạn". */}
+          {row.counts.overdue > 0 && (
+            <p className="mt-0.5 text-meta tabular-nums">
+              <OverdueText count={row.counts.overdue} withLabel />
+            </p>
+          )}
         </li>
       ))}
     </ul>

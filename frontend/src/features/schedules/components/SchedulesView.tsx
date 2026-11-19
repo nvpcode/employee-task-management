@@ -17,7 +17,8 @@ export function SchedulesView() {
 
   return (
     <section aria-labelledby="schedules-title" className="rounded-lg border border-line bg-surface">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 md:px-5">
+      {/* Cùng kiểu đầu khu với "Ngày lễ công ty" (căn đáy, thao tác bên phải) để hai khu trên trang thẳng hàng. */}
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line px-4 py-3 md:px-5">
         <div>
           <h2 id="schedules-title" className="text-heading font-semibold text-ink">
             Lịch làm việc

@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { ActiveStateLabel } from '@/components/ui/ActiveStateLabel'
 import { Button } from '@/components/ui/Button'
 import { InlineAlert } from '@/components/ui/InlineAlert'
+import { InlineConfirm } from '@/components/ui/InlineConfirm'
 import { getErrorMessage } from '@/lib/api/errors'
 
 import { useUpdateEmployee } from '../hooks'
@@ -25,7 +26,21 @@ interface EmployeeStatusControlProps {
 export function EmployeeStatusControl({ employee, isSelf, hasUnsavedChanges, onChanged }: EmployeeStatusControlProps) {
   const update = useUpdateEmployee()
   const [confirming, setConfirming] = useState(false)
+  const toggleRef = useRef<HTMLSpanElement>(null)
   const active = employee.status === 'active'
+  const errorMessage = update.isError ? getErrorMessage(update.error) : null
+  const errorHint = 'Trạng thái chưa được đổi. Thử lại, hoặc tải lại trang nếu lỗi vẫn còn.'
+
+  // Xóa lỗi cũ khi mở/đóng khung để lỗi của lần trước không lọt sang lần xác nhận mới.
+  function openConfirm() {
+    update.reset()
+    setConfirming(true)
+  }
+
+  function closeConfirm() {
+    update.reset()
+    setConfirming(false)
+  }
 
   function change(status: 'active' | 'inactive') {
     update.mutate(
@@ -47,7 +62,7 @@ export function EmployeeStatusControl({ employee, isSelf, hasUnsavedChanges, onC
         <h3 id="status-title" className="text-label font-semibold text-ink">
           Trạng thái làm việc
         </h3>
-        <ActiveStateLabel active={active} activeText="Đang làm việc" inactiveText="Đã nghỉ" />
+        <ActiveStateLabel active={active} activeText="Đang làm việc" inactiveText="Ngừng hoạt động" />
       </div>
 
       {isSelf ? (
@@ -62,31 +77,36 @@ export function EmployeeStatusControl({ employee, isSelf, hasUnsavedChanges, onC
             </p>
           )}
 
-          {active && !confirming && (
-            <div>
-              <Button variant="secondary" disabled={hasUnsavedChanges} onClick={() => setConfirming(true)}>
-                Vô hiệu hóa tài khoản
-              </Button>
-            </div>
-          )}
+          {/* Bọc nút gốc để InlineConfirm trả focus về đây (Button không chuyển tiếp ref). */}
+          <span ref={toggleRef} className="contents">
+            {active && !confirming && (
+              <div>
+                <Button variant="secondary" disabled={hasUnsavedChanges} onClick={openConfirm}>
+                  Vô hiệu hóa tài khoản
+                </Button>
+              </div>
+            )}
+          </span>
 
-          {active && confirming && (
-            <div className="flex flex-col gap-3 rounded-md bg-warning-soft px-4 py-3 text-warning">
-              <p className="max-w-prose text-label font-medium">Vô hiệu hóa tài khoản của {employee.full_name}?</p>
-              <ul className="max-w-prose list-disc pl-5 text-meta">
+          {/* Đặt ngay dưới nút gốc (trong cùng mục) và InlineConfirm tự dời focus vào khung, nên khung luôn nằm trong vùng nhìn thấy. */}
+          {active && (
+            <InlineConfirm
+              open={confirming}
+              title={`Vô hiệu hóa tài khoản của ${employee.full_name}?`}
+              confirmLabel="Xác nhận vô hiệu hóa"
+              pending={update.isPending}
+              error={errorMessage}
+              errorHint={errorHint}
+              onConfirm={() => change('inactive')}
+              onCancel={closeConfirm}
+              returnFocusRef={toggleRef}
+            >
+              <ul className="list-disc pl-5">
                 <li>Họ không đăng nhập được nữa.</li>
                 <li>Họ không còn nhận email nhắc check-in.</li>
                 <li>Hồ sơ và lịch sử vẫn được giữ; bạn có thể kích hoạt lại bất cứ lúc nào.</li>
               </ul>
-              <div className="flex flex-wrap gap-2">
-                <Button loading={update.isPending} onClick={() => change('inactive')}>
-                  Xác nhận vô hiệu hóa
-                </Button>
-                <Button variant="ghost" disabled={update.isPending} onClick={() => setConfirming(false)}>
-                  Giữ nguyên
-                </Button>
-              </div>
-            </div>
+            </InlineConfirm>
           )}
 
           {!active && (
@@ -100,11 +120,8 @@ export function EmployeeStatusControl({ employee, isSelf, hasUnsavedChanges, onC
             </div>
           )}
 
-          {update.isError && (
-            <InlineAlert hint="Trạng thái chưa được đổi. Thử lại, hoặc tải lại trang nếu lỗi vẫn còn.">
-              {getErrorMessage(update.error)}
-            </InlineAlert>
-          )}
+          {/* Lỗi của lần xác nhận hiện trong khung; ở đây chỉ còn lỗi khi khung đóng (kích hoạt lại). */}
+          {!confirming && errorMessage && <InlineAlert hint={errorHint}>{errorMessage}</InlineAlert>}
         </>
       )}
     </section>

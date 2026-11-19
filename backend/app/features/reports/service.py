@@ -7,7 +7,8 @@ Giới hạn để không quét vô hạn (đồng thời được ghi ở `rule
   - tối đa 10.000 task mỗi lần tổng hợp.
 Vượt giới hạn thì trả 422 kèm gợi ý thu hẹp bộ lọc, không cắt âm thầm làm sai số liệu.
 
-Phân quyền: HR/ADMIN toàn công ty; MANAGER chỉ nhân viên trực tiếp (và chính mình) qua `visible_employee_ids`. Lọc theo
+Phân quyền: HR/ADMIN toàn công ty; MANAGER chỉ nhân viên trực tiếp, không gồm chính mình, ở báo cáo check-in (`team_employee_ids`);
+phạm vi task vẫn "mình + nhóm" (`visible_employee_ids`) nhưng cột theo người phụ trách bỏ quản lý. Lọc theo
 người/phòng ban/quản lý ngoài phạm vi được AND vào bộ lọc nên cho kết quả rỗng, không lộ dữ liệu (TC14).
 """
 
@@ -20,8 +21,8 @@ from app.core.principal import AuthUser
 from app.core.time import utcnow
 from app.features.checkins.status_resolver import StatusResolver
 from app.features.employees.repository import MAX_SCAN, EmployeeRepository
-from app.features.employees.scope import visible_employee_ids
-from app.features.reports.aggregation import count_tasks, group_tasks, select_rows, summarize_days
+from app.features.employees.scope import team_employee_ids, visible_employee_ids
+from app.features.reports.aggregation import count_overdue, count_tasks, group_tasks, select_rows, summarize_days
 from app.features.reports.mappers import UNASSIGNED_DEPARTMENT_LABEL, to_checkin_row, to_day_status, to_group_rows
 from app.features.reports.queries import build_report_employee_query, build_task_report_query
 from app.features.reports.repository import MAX_TASKS_SCAN, ReportRepository
@@ -78,6 +79,7 @@ class ReportService:
             to_date=min(end, today).isoformat(),
             active_employees=len(employees),
             summary=summary,
+            overdue_not_checked_in=count_overdue(statuses),
             days=per_day,
             items=[to_checkin_row(row, names) for row in rows],
             items_total=total,
@@ -109,8 +111,10 @@ class ReportService:
                 {"max_tasks": MAX_TASKS_SCAN},
             )
 
-        # Cột "theo người phụ trách" chỉ liệt kê người trong phạm vi: task có người ngoài nhóm không làm lộ người đó.
-        listed_assignees = _listed_assignees(visible, assignee_id)
+        # Cột "theo người phụ trách" chỉ liệt kê người trong nhóm (MANAGER: nhân viên trực tiếp, không gồm chính mình):
+        # task có người ngoài nhóm không làm lộ người đó. Tổng và cột theo phòng ban vẫn tính task của chính quản lý
+        # vì phạm vi task là "mình + nhóm" (spec §8.2); chỉ dòng tên quản lý bị bỏ khỏi cột này.
+        listed_assignees = _listed_assignees(await team_employee_ids(actor, self._employees), assignee_id)
         by_department = group_tasks(tasks, lambda task: [task.get("department_id")], today_iso)
         by_assignee = group_tasks(
             tasks,
@@ -137,7 +141,8 @@ class ReportService:
     async def _load_employees(self, actor: AuthUser, filters: CheckinSummaryQuery) -> list[dict[str, Any]]:
         """Nhân viên đang làm việc trong phạm vi quyền + bộ lọc; vượt trần số nhân viên thì báo lỗi thay vì cắt âm thầm."""
         query = build_report_employee_query(
-            visible_employee_ids=await visible_employee_ids(actor, self._employees),
+            # Chỉ nhân viên trực tiếp (không gồm quản lý) để khớp danh sách "Cần chú ý" và Nhóm hôm nay.
+            visible_employee_ids=await team_employee_ids(actor, self._employees),
             department_id=to_object_id(filters.department_id),
             manager_id=to_object_id(filters.manager_id),
             employee_id=to_object_id(filters.employee_id),

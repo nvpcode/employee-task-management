@@ -31,6 +31,7 @@ Nguồn yêu cầu chính: `docs/spec.md`. Không tự thêm module ngoài MVP k
 - `daily_checkins` chỉ tạo khi nhân viên xác nhận; `not_checked_in`/`exempt` là trạng thái suy ra lúc query.
 - Hỗ trợ nghỉ nửa ngày (`day_part`).
 - Phạm vi RBAC MVP một cấp: MANAGER chỉ thấy nhân viên có `manager_id` là mình.
+  Màn theo dõi nhóm (Tổng quan, Nhóm hôm nay, báo cáo) không gồm chính quản lý: dùng `team_employee_ids`, không dùng `visible_employee_ids`.
 
 ## Lệnh (chỉ chạy khi được user cho phép)
 - Backend test: `cd backend && pytest`

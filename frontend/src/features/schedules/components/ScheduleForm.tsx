@@ -7,7 +7,7 @@ import { TextField } from '@/components/ui/TextField'
 import { getErrorMessage } from '@/lib/api/errors'
 
 import { useCreateSchedule, useUpdateSchedule } from '../hooks'
-import { DEFAULT_DEADLINE, DEFAULT_TIMEZONE, TIMEZONE_OPTIONS } from '../labels'
+import { DEFAULT_DEADLINE, DEFAULT_TIMEZONE, formatTimezone, TIMEZONE_OPTIONS } from '../labels'
 import type { Schedule } from '../types'
 import { WeekdayPicker } from './WeekdayPicker'
 
@@ -63,7 +63,7 @@ export function ScheduleForm({ schedule, onDone }: ScheduleFormProps) {
         <SelectField label="Múi giờ" value={timezone} onChange={(event) => setTimezone(event.target.value)}>
           {timezones.map((zone) => (
             <option key={zone} value={zone}>
-              {zone}
+              {formatTimezone(zone)}
             </option>
           ))}
         </SelectField>

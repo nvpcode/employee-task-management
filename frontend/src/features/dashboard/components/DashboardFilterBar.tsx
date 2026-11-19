@@ -1,82 +1,72 @@
-import { Button } from '@/components/ui/Button'
+import { DateRangeFilter, describeDateRange, validateDateRange } from '@/components/ui/DateRangeFilter'
+import { FilterDisclosure } from '@/components/ui/FilterDisclosure'
 import { SelectField } from '@/components/ui/SelectField'
-import { TextField } from '@/components/ui/TextField'
 import { todayInBusinessTz } from '@/lib/business-date'
 
-import { addDays } from '../date-range'
-import type { CheckinStatus, DashboardFilters, DepartmentOption } from '../types'
-
-const STATUS_OPTIONS: ReadonlyArray<{ value: CheckinStatus | ''; label: string }> = [
-  { value: '', label: 'Chưa xác nhận và trễ' },
-  { value: 'not_checked_in', label: 'Chỉ chưa xác nhận' },
-  { value: 'late', label: 'Chỉ trễ' },
-  { value: 'on_time', label: 'Đúng giờ' },
-  { value: 'exempt', label: 'Miễn trừ' },
-]
+import { DASHBOARD_RANGE_RULES } from '../range-rules'
+import type { DashboardFilters, DepartmentOption } from '../types'
 
 interface DashboardFilterBarProps {
   filters: DashboardFilters
   /** null = người dùng không được chọn phòng ban (quản lý chỉ xem nhóm của mình). */
   departments: DepartmentOption[] | null
-  rangeError: string | null
   onChange: (next: DashboardFilters) => void
 }
 
-/** Bộ lọc dashboard: khoảng ngày (kèm lối tắt), phòng ban (nếu có quyền) và trạng thái cho danh sách cần chú ý. */
-export function DashboardFilterBar({ filters, departments, rangeError, onChange }: DashboardFilterBarProps) {
-  function setRange(daysBack: number) {
-    const today = todayInBusinessTz()
-    onChange({ ...filters, from: addDays(today, -daysBack), to: today })
-  }
+/** Bộ lọc mặc định của Tổng quan: hôm nay, mọi phòng ban, danh sách "Cần chú ý" ở chế độ mặc định của backend. */
+export function defaultDashboardFilters(): DashboardFilters {
+  const today = todayInBusinessTz()
+  return { from: today, to: today, departmentId: '', status: '' }
+}
+
+/** Khoảng ngày đang xem nói bằng chữ, hiện cạnh nút "Bộ lọc" trên điện thoại khi vùng lọc đang đóng. */
+function describeRange(from: string, to: string): string {
+  // Tổng quan bắt buộc đủ hai đầu, nên thiếu một đầu là chưa dùng được chứ không phải "không giới hạn".
+  if (!from || !to) return 'Chưa chọn đủ khoảng ngày'
+  return describeDateRange({ from, to })
+}
+
+/**
+ * Bộ lọc dashboard: khoảng ngày (bộ lọc dùng chung, tối đa 31 ngày) và phòng ban (nếu có quyền). Lọc trạng thái nằm
+ * ngay trên danh sách "Cần chú ý" vì chỉ tác động tới danh sách đó và cần số đếm từ dữ liệu đã tải.
+ */
+export function DashboardFilterBar({ filters, departments, onChange }: DashboardFilterBarProps) {
+  const defaults = defaultDashboardFilters()
+  // Chỉ đếm những gì người dùng đã đổi khỏi mặc định (hôm nay, mọi phòng ban).
+  const activeCount =
+    (filters.from !== defaults.from || filters.to !== defaults.to ? 1 : 0) + (filters.departmentId !== '' ? 1 : 0)
+  // "Về mặc định" còn trả cả bộ lọc trạng thái của danh sách bên dưới, nên điều kiện hiện rộng hơn `activeCount`.
+  const canReset = activeCount > 0 || filters.status !== ''
 
   return (
-    <div className="flex flex-col gap-3" role="search" aria-label="Bộ lọc tổng quan">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Chọn nhanh khoảng ngày">
-        <Button variant="secondary" onClick={() => setRange(0)}>Hôm nay</Button>
-        <Button variant="secondary" onClick={() => setRange(6)}>7 ngày qua</Button>
-        <Button variant="secondary" onClick={() => setRange(29)}>30 ngày qua</Button>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <TextField
-          label="Từ ngày"
-          type="date"
-          value={filters.from}
-          onChange={(event) => onChange({ ...filters, from: event.target.value })}
-        />
-        <TextField
-          label="Đến ngày"
-          type="date"
-          value={filters.to}
-          error={rangeError ?? undefined}
-          onChange={(event) => onChange({ ...filters, to: event.target.value })}
-        />
-        {departments && (
-          <SelectField
-            label="Phòng ban"
-            value={filters.departmentId}
-            onChange={(event) => onChange({ ...filters, departmentId: event.target.value })}
-          >
-            <option value="">Tất cả phòng ban</option>
-            {departments.map((department) => (
-              <option key={department.id} value={department.id}>
-                {department.name}
-              </option>
-            ))}
-          </SelectField>
-        )}
-        <SelectField
-          label="Danh sách cần chú ý"
-          value={filters.status}
-          onChange={(event) => onChange({ ...filters, status: event.target.value as CheckinStatus | '' })}
+    <div role="search" aria-label="Bộ lọc tổng quan">
+      <FilterDisclosure
+        activeCount={activeCount}
+        summary={describeRange(filters.from, filters.to)}
+        forceOpen={validateDateRange(filters, DASHBOARD_RANGE_RULES) !== null}
+        onReset={canReset ? () => onChange(defaultDashboardFilters()) : undefined}
+      >
+        <DateRangeFilter
+          value={{ from: filters.from, to: filters.to }}
+          onChange={(range) => onChange({ ...filters, ...range })}
+          {...DASHBOARD_RANGE_RULES}
         >
-          {STATUS_OPTIONS.map((option) => (
-            <option key={option.value || 'default'} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </SelectField>
-      </div>
+          {departments && (
+            <SelectField
+              label="Phòng ban"
+              value={filters.departmentId}
+              onChange={(event) => onChange({ ...filters, departmentId: event.target.value })}
+            >
+              <option value="">Tất cả phòng ban</option>
+              {departments.map((department) => (
+                <option key={department.id} value={department.id}>
+                  {department.name}
+                </option>
+              ))}
+            </SelectField>
+          )}
+        </DateRangeFilter>
+      </FilterDisclosure>
     </div>
   )
 }

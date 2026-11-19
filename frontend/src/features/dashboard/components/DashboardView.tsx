@@ -1,33 +1,29 @@
 import { useState } from 'react'
 
+import { validateDateRange } from '@/components/ui/DateRangeFilter'
 import { ErrorState, LoadingState } from '@/components/ui/StatePanels'
 import { useCurrentUser } from '@/features/auth'
 import { getErrorMessage } from '@/lib/api/errors'
-import { todayInBusinessTz } from '@/lib/business-date'
 
-import { validateRange } from '../date-range'
 import { useCheckinSummary, useDepartmentOptions, useTaskSummary } from '../hooks'
+import { DASHBOARD_RANGE_RULES } from '../range-rules'
 import type { DashboardFilters } from '../types'
 import { AttentionList } from './AttentionList'
 import { CheckinSection } from './CheckinSection'
-import { DashboardFilterBar } from './DashboardFilterBar'
+import { DashboardFilterBar, defaultDashboardFilters } from './DashboardFilterBar'
 import { TaskSection } from './TaskSection'
-
-function initialFilters(): DashboardFilters {
-  const today = todayInBusinessTz()
-  return { from: today, to: today, departmentId: '', status: '' }
-}
 
 /**
  * Màn "Tổng quan" cho quản lý/HR/ADMIN (docs/spec.md §10): tổng hợp check-in theo khoảng ngày, danh sách người cần chú ý
- * và phân bổ công việc. Phạm vi do backend quyết định (quản lý chỉ thấy nhóm trực tiếp); chỉ HR/ADMIN được chọn phòng ban.
+ * và phân bổ công việc. Phạm vi do backend quyết định (quản lý chỉ thấy nhân viên trực tiếp, không gồm chính mình) nên
+ * giao diện không lọc thêm; chỉ HR/ADMIN được chọn phòng ban.
  */
 export function DashboardView() {
   const user = useCurrentUser()
   const canPickDepartment = user.role === 'HR' || user.role === 'ADMIN'
-  const [filters, setFilters] = useState(initialFilters)
+  const [filters, setFilters] = useState<DashboardFilters>(defaultDashboardFilters)
 
-  const rangeError = validateRange(filters.from, filters.to)
+  const rangeError = validateDateRange(filters, DASHBOARD_RANGE_RULES)
   const checkin = useCheckinSummary(filters, rangeError === null)
   const tasks = useTaskSummary(filters.departmentId)
   const departments = useDepartmentOptions(canPickDepartment)
@@ -37,7 +33,6 @@ export function DashboardView() {
       <DashboardFilterBar
         filters={filters}
         departments={canPickDepartment ? (departments.data?.items ?? []) : null}
-        rangeError={rangeError}
         onChange={setFilters}
       />
 
@@ -57,7 +52,9 @@ export function DashboardView() {
             items={checkin.data.items}
             total={checkin.data.items_total}
             truncated={checkin.data.items_truncated}
-            isDefaultList={filters.status === ''}
+            status={filters.status}
+            summary={checkin.data.summary}
+            onStatusChange={(status) => setFilters({ ...filters, status })}
           />
         </>
       ) : null}

@@ -39,6 +39,9 @@ data/
 
 # --- Sao lưu và chứng chỉ TLS (không commit) ---
 backups/
+
+# Cấu hình riêng của máy phát triển (ví dụ mở cổng MongoDB cho Compass); không đưa lên máy chủ
+docker-compose.override.yml
 infra/certs/
 infra/certbot-www/
 

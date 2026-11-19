@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 
-import { changePassword, fetchMe, forgotPassword, login, logout, resetPassword } from './api'
+import { changePassword, fetchMe, forgotPassword, login, logout, resetPassword, verifyResetToken } from './api'
 import type { Me } from './types'
 
 /** Khóa cache của thông tin phiên; mọi nơi cập nhật phiên dùng chung khóa này. */
@@ -62,6 +62,24 @@ export function useChangePassword() {
 /** Gửi yêu cầu quên mật khẩu (trang công khai, chưa có phiên nên không đụng cache phiên). */
 export function useForgotPassword() {
   return useMutation({ mutationFn: forgotPassword })
+}
+
+/**
+ * Kiểm tra liên kết đặt lại một lần khi mở trang. Khóa cache cố ý KHÔNG chứa token (không để token nằm trong cache/devtools);
+ * `gcTime: 0` để lần mở trang sau với liên kết khác không dùng lại kết quả cũ. Không thử lại: lỗi mạng thì form vẫn hiện
+ * (bước gửi còn kiểm tra token), không cần làm người dùng chờ.
+ */
+export function useVerifyResetToken(token: string) {
+  return useQuery({
+    queryKey: ['auth', 'reset-token-check'] as const,
+    queryFn: ({ signal }) => verifyResetToken(token, signal),
+    enabled: token !== '',
+    retry: false,
+    gcTime: 0,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  })
 }
 
 /** Đặt lại mật khẩu bằng token; không đổi cache phiên vì người dùng phải đăng nhập lại. */

@@ -27,7 +27,7 @@ export function NotificationStatusLabel({ status }: { status: LogStatus }) {
     case 'retrying':
       return (
         <StatusLabel tone="warning" icon={<CircleIcon className="size-4" />}>
-          Chờ thử lại
+          Chờ gửi lại
         </StatusLabel>
       )
     case 'sending':

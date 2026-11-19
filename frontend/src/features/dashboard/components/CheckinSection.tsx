@@ -56,13 +56,26 @@ export function CheckinSection({ data }: { data: CheckinSummary }) {
             count={summary.late}
             total={summary.total}
           />
-          <DistributionRow
-            tone="danger"
-            icon={<CircleIcon className={ICON} />}
-            label="Chưa xác nhận"
-            count={summary.not_checked_in}
-            total={summary.total}
-          />
+          {/* Tách "chưa xác nhận" làm hai: phần ĐÃ quá hạn là ngoại lệ (Cảnh Báo, cùng màu "quá hạn" ở mọi màn);
+              phần còn hạn là trạng thái bình thường (Trung Tính), nên lúc 08:00 cả nhóm chưa xác nhận không hiện thành báo động. */}
+          {data.overdue_not_checked_in > 0 && (
+            <DistributionRow
+              tone="warning"
+              icon={<AlertCircleIcon className={ICON} />}
+              label="Chưa xác nhận · quá hạn"
+              count={data.overdue_not_checked_in}
+              total={summary.total}
+            />
+          )}
+          {summary.not_checked_in - data.overdue_not_checked_in > 0 && (
+            <DistributionRow
+              tone="quiet"
+              icon={<CircleIcon className={ICON} />}
+              label="Chưa xác nhận · còn hạn"
+              count={summary.not_checked_in - data.overdue_not_checked_in}
+              total={summary.total}
+            />
+          )}
           <DistributionRow
             tone="quiet"
             icon={<MinusCircleIcon className={ICON} />}
@@ -79,11 +92,12 @@ export function CheckinSection({ data }: { data: CheckinSummary }) {
         <div className="flex flex-col gap-2">
           <h3 className="text-label font-semibold text-ink">Theo ngày</h3>
           <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
-            {[...days].reverse().map(({ business_date: date, summary: day }) => (
+            {[...days].reverse().map(({ business_date: date, summary: day, overdue_not_checked_in: overdue }) => (
               <li key={date} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
                 <p className="font-medium text-ink tabular-nums">{formatDayMonth(date)}</p>
                 <p className="text-label text-ink-muted tabular-nums">
-                  Cần {day.required} · đúng giờ {day.on_time} · trễ {day.late} · chưa xác nhận {day.not_checked_in} ·{' '}
+                  Cần {day.required} · đúng giờ {day.on_time} · trễ {day.late} · chưa xác nhận {day.not_checked_in}
+                  {overdue > 0 ? ` (${overdue} quá hạn)` : ''} ·{' '}
                   <span className="font-medium text-ink">{rateText(day)}</span>
                 </p>
               </li>

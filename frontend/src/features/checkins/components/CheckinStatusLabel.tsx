@@ -2,13 +2,26 @@ import { AlertCircleIcon, CheckCircleIcon, CircleIcon, MinusCircleIcon } from '@
 import { StatusLabel } from '@/components/ui/StatusLabel'
 
 import { EXEMPT_REASON_LABEL } from '../deadline-text'
-import type { TeamStatusItem } from '../types'
+import type { CheckinStatus, ExemptReason } from '../types'
 
 /**
- * Nhãn trạng thái của một người trong danh sách nhóm. Trạng thái bình thường (đúng giờ, chưa xác nhận còn hạn,
- * miễn trừ) im lặng; ngoại lệ (trễ, chưa xác nhận đã quá hạn) mới có nền màu để quản lý quét ra ngay.
+ * Dữ liệu tối thiểu để vẽ nhãn. Khai báo theo hình dạng thay vì `Pick<TeamStatusItem, ...>` để màn Tổng quan
+ * (dòng `CheckinRow` của feature dashboard, cùng trường) dùng chung được mà không phải phụ thuộc kiểu nội bộ.
  */
-export function CheckinStatusLabel({ item }: { item: Pick<TeamStatusItem, 'status' | 'is_overdue' | 'exempt_reason'> }) {
+export interface CheckinStatusLabelItem {
+  status: CheckinStatus
+  exempt_reason: ExemptReason | null
+  /** Chưa xác nhận và đã quá hạn theo máy chủ. */
+  is_overdue: boolean
+}
+
+/**
+ * Nguồn nhãn trạng thái check-in duy nhất cho mọi màn (Nhóm hôm nay, Tổng quan), để cùng một trạng thái luôn cùng
+ * chữ, biểu tượng và màu. Trạng thái bình thường (đúng giờ, chưa xác nhận còn hạn, miễn trừ) im lặng; ngoại lệ
+ * (trễ, chưa xác nhận đã quá hạn) dùng Cảnh Báo có nền để quét ra ngay. Không dùng Nguy Hiểm: theo DESIGN.md màu đó
+ * dành cho lỗi thật, còn quá hạn chỉ là việc cần nhắc.
+ */
+export function CheckinStatusLabel({ item }: { item: CheckinStatusLabelItem }) {
   switch (item.status) {
     case 'on_time':
       return (

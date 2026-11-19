@@ -16,6 +16,7 @@ colors:
   success-soft: "#e1f1e7"
   warning: "#7a4a00"
   warning-soft: "#fbeed3"
+  warning-strong: "#5c3600"
   danger: "#9f2419"
   danger-soft: "#fbe8e5"
   quiet: "#4b5d5a"
@@ -148,7 +149,7 @@ Bảng màu hẹp, ấm và tối: giấy kem, mực xanh rêu, một điểm nh
 - **Đường Kẻ** (`#dedcd2`) và **Đường Kẻ Nhạt** (`#e9e7df`): viền, đường phân cách, nền nút vô hiệu hóa.
 
 ### Status
-- **Thành Công** (`#17633a` trên `#e1f1e7`), **Cảnh Báo** (`#7a4a00` trên `#fbeed3`, dành cho trạng thái "trễ" ở Phase 2), **Nguy Hiểm** (`#9f2419` trên `#fbe8e5`), **Trung Tính** (`#4b5d5a` trên `#ebeae3`, cho "đã nghỉ", "chưa xác nhận").
+- **Thành Công** (`#17633a` trên `#e1f1e7`), **Cảnh Báo** (`#7a4a00` trên `#fbeed3`, cho "trễ", "chưa xác nhận · quá hạn", task quá hạn, đang vướng), **Nguy Hiểm** (`#9f2419` trên `#fbe8e5`, chỉ cho lỗi thật và ưu tiên "Khẩn"; không dùng cho "quá hạn"), **Trung Tính** (`#4b5d5a` trên `#ebeae3`, cho "ngừng hoạt động", "chưa xác nhận" còn hạn, "miễn trừ").
 
 ### Named Rules
 **Quy tắc Một Giọng.** Màu nhấn xanh thông chỉ dùng cho thứ người dùng có thể hành động hoặc đang ở đó (nút chính, mục đang chọn, liên kết, focus). Không tô màu nhấn lên nội dung tĩnh, tiêu đề hay trang trí; sự hiếm hoi của nó là điểm mấu chốt.
@@ -203,6 +204,8 @@ Bo góc vừa phải, thân thiện nhưng nghiêm túc: 6px cho nút, ô nhập
 - **Primary:** nền Xanh Thông Sớm, chữ trắng; hover đậm hơn. Khi vô hiệu hóa chuyển sang nền xám trung tính (`#e9e7df`) với chữ mực nhạt, để trông "chưa sẵn sàng" chứ không "hỏng".
 - **Secondary:** nền trắng, viền đường kẻ, chữ mực; hover chuyển nền sang giấy ấm.
 - **Ghost:** không nền, chữ mực nhạt; hover tô nhẹ đường kẻ nhạt. Dùng cho hành động phụ như "Không phải bạn? Đăng xuất".
+- **Caution:** nền Cảnh Báo đặc (`#7a4a00`), chữ trắng (7.48:1); hover dùng Cảnh Báo Đậm (`#5c3600`, chữ trắng 10.59:1); vô hiệu hóa giống Primary (5.62:1). Trên khung xác nhận nền `#fbeed3`, nút đặc tách nền 6.51:1 (hover 9.22:1). Chỉ dành cho nút chốt thao tác khó hoàn tác hoặc ảnh hưởng nhiều người; không dùng Nguy Hiểm (đỏ) vì màu đó dành cho lỗi thật.
+- **Nguyên tắc:** nút xác nhận của thao tác khó hoàn tác/ảnh hưởng nhiều người không dùng màu nút chính. Xanh Thông Sớm chỉ cho việc bình thường ("Lưu thay đổi"), để màu nút báo trước mức độ hệ quả.
 - **Loading:** nhãn đổi thành "Đang xử lý…", nút khóa và `aria-busy`.
 
 ### Inputs / Fields
@@ -213,12 +216,21 @@ Bo góc vừa phải, thân thiện nhưng nghiêm túc: 6px cho nút, ô nhập
 
 ### Navigation
 - **Style:** mục cao 44px, chữ Label, bo 6px. Mục thường dùng chữ mực nhạt, hover tô nhẹ; mục đang chọn nền Xanh Thông nhạt, chữ xanh thông đậm.
-- **Mobile:** thanh ngang cuộn được dưới header, giữ nguyên chiều cao 44px.
+- **Nhóm:** mục chia ba nhóm theo nghiệp vụ: Hằng ngày (Hôm nay, Lịch sử, Nghỉ phép), Theo dõi (Tổng quan, Nhóm hôm nay, Công việc), Quản trị (Nhân viên, Phòng ban, Lịch & ngày lễ, hai nhật ký). Nhóm không còn mục cho vai trò hiện tại thì ẩn; chỉ còn một nhóm (nhân viên) thì không hiện nhãn nhóm. Nguồn dữ liệu: `components/layout/nav-items.ts` (`NAV_GROUPS`).
+- **Desktop (thanh bên):** mỗi nhóm có nhãn chữ thường Meta 600 màu mực nhạt (không viết hoa, không phải kicker), cách trên rõ hơn dưới; nhóm sau cách nhóm trước bằng khoảng trắng. Mỗi nhóm là một danh sách có `aria-labelledby` trỏ tới nhãn.
+- **Mobile:** thanh ngang cuộn được dưới header, giữ nguyên chiều cao 44px. Không hiện nhãn nhóm (chỉ còn cho trình đọc màn hình); các nhóm ngăn nhau bằng một vạch đứng mảnh màu đường kẻ.
 - **Menu người dùng:** nút cao 44px gồm chữ cái đại diện (từ cuối của họ tên, theo cách gọi tên người Việt), tên và mũi tên; mở ra vùng nổi chứa tên, vai trò, email và nút Đăng xuất. Đóng bằng Escape hoặc bấm ra ngoài.
 
 ### Status Labels
 - **Quiet:** biểu tượng màu + chữ xám 13px, không nền. Cho trạng thái bình thường lặp ở mọi hàng ("Đang làm việc").
-- **Strong:** viên thuốc có nền màu nhạt, chữ và biểu tượng cùng tông. Cho ngoại lệ cần để ý ("Đã nghỉ", sau này là "Trễ", "Chưa xác nhận").
+- **Strong:** viên thuốc có nền màu nhạt, chữ và biểu tượng cùng tông. Cho ngoại lệ cần để ý ("Trễ", "Chưa xác nhận · quá hạn", "Ngừng hoạt động").
+- **Một nguồn duy nhất:** nhãn trạng thái check-in chỉ vẽ bằng `features/checkins` → `CheckinStatusLabel` ở mọi màn (Nhóm hôm nay, Tổng quan), để cùng một trạng thái luôn cùng chữ, biểu tượng và màu.
+
+### Confirmations, Notices, Filters
+- **Xác nhận tại chỗ** (`components/ui/InlineConfirm.tsx`): hộp Cảnh Báo nhạt ngay dưới nút gây ra, nêu hậu quả bằng chữ, nút xác nhận kiểu Caution (mặc định; `confirmVariant="primary"` chỉ khi xác nhận lành tính) + "Giữ nguyên" (Ghost), Escape để đóng, trả focus về nút gốc. Dùng cho thao tác khó hoàn tác hoặc ảnh hưởng nhiều người (vô hiệu hóa, tắt quy tắc nhắc, ngừng dùng lịch, xóa ngày lễ). Không dùng modal.
+- **Thông báo thành công** (`components/ui/SuccessNotice.tsx`): một kiểu duy nhất, `role="status"`, nền Thành Công nhạt + biểu tượng.
+- **Bộ lọc khoảng ngày** (`components/ui/DateRangeFilter.tsx`): nút chọn nhanh có trạng thái đang chọn (`aria-pressed`) + hai ô ngày, lỗi ngay tại ô. Trên điện thoại, cụm bộ lọc dài thu sau nút "Bộ lọc (n)".
+- **Nút chính của trang** nằm ở phần `actions` của `PageHeader` (căn phải trên màn rộng).
 
 ### Lists and Tables
 - **Table (từ `md`):** một khung bo 8px, viền mảnh, tiêu đề cột Meta 600 trên nền giấy ấm nhạt, hàng phân cách bằng đường kẻ, hover tô giấy ấm nhạt.

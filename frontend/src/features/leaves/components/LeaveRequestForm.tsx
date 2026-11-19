@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/Button'
 import { InlineAlert } from '@/components/ui/InlineAlert'
 import { SelectField } from '@/components/ui/SelectField'
+import { SuccessNotice } from '@/components/ui/SuccessNotice'
 import { TextField } from '@/components/ui/TextField'
 import { useCurrentUser } from '@/features/auth'
 import { getErrorMessage } from '@/lib/api/errors'
@@ -108,11 +109,7 @@ export function LeaveRequestForm() {
       </div>
 
       {create.isError && <InlineAlert hint="Đơn chưa được gửi. Kiểm tra lại ngày nghỉ rồi thử lại.">{getErrorMessage(create.error)}</InlineAlert>}
-      {create.isSuccess && (
-        <p role="status" className="text-label font-medium text-success">
-          Đã gửi đơn, đang chờ duyệt.
-        </p>
-      )}
+      {create.isSuccess && <SuccessNotice onDismiss={() => create.reset()}>Đã gửi đơn, đang chờ duyệt.</SuccessNotice>}
 
       <div>
         <Button type="submit" loading={create.isPending} disabled={!fromDate || !effectiveTo || invalidRange || noWorkingDay}>

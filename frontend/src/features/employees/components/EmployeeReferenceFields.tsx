@@ -44,7 +44,7 @@ export function EmployeeReferenceFields({
         <option value="">Không có quản lý</option>
         {managers.map((item) => (
           <option key={item.id} value={item.id}>
-            {item.full_name} ({item.employee_code}){item.status === 'active' ? '' : ' - đã nghỉ'}
+            {item.full_name} ({item.employee_code}){item.status === 'active' ? '' : ' - ngừng hoạt động'}
           </option>
         ))}
       </SelectField>

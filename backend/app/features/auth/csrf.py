@@ -14,8 +14,14 @@ from app.features.auth.cookies import ACCESS_COOKIE, CSRF_COOKIE, CSRF_HEADER
 _SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 # Các endpoint công khai chưa có mã CSRF và không dựa vào cookie phiên (đăng nhập sẽ ghi đè cookie cũ; quên/đặt lại
 # mật khẩu chỉ nhận token trong body). Miễn ở đây để người còn cookie phiên hỏng/hết hạn vẫn khôi phục được mật khẩu.
+# `reset-password/verify` chỉ đọc, cũng chỉ nhận token trong body, nên miễn cùng lý do.
 _EXEMPT_PATHS = frozenset(
-    {"/api/v1/auth/login", "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password"}
+    {
+        "/api/v1/auth/login",
+        "/api/v1/auth/forgot-password",
+        "/api/v1/auth/reset-password",
+        "/api/v1/auth/reset-password/verify",
+    }
 )
 
 

@@ -27,6 +27,11 @@ export interface ResetPasswordPayload {
   new_password: string
 }
 
+/** Kết quả kiểm tra liên kết đặt lại; backend cố ý không cho biết lý do khi `valid` là false. */
+export interface VerifyResetTokenResult {
+  valid: boolean
+}
+
 export interface ChangePasswordPayload {
   current_password: string
   new_password: string

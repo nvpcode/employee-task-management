@@ -57,6 +57,20 @@ class ResetPasswordRequest(BaseModel):
     new_password: str = Field(min_length=1, max_length=128)
 
 
+class VerifyResetTokenRequest(BaseModel):
+    """Kiểm tra liên kết đặt lại khi mở trang. Cùng giới hạn độ dài token với `ResetPasswordRequest`."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    token: str = Field(min_length=1, max_length=256)
+
+
+class VerifyResetTokenOut(BaseModel):
+    """Chỉ cho biết token còn dùng được hay không; cố ý không kèm lý do (sai, hết hạn hay đã dùng)."""
+
+    valid: bool
+
+
 class MessageOut(BaseModel):
     """Phản hồi chỉ có một thông điệp (dùng cho luồng quên mật khẩu)."""
 

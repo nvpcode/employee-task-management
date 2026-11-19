@@ -80,6 +80,10 @@ class Settings(BaseSettings):
     rate_limit_forgot_email_window_seconds: int = 900
     rate_limit_reset_ip_max: int = 10  # chặn dò token
     rate_limit_reset_ip_window_seconds: int = 300
+    # Kiểm tra liên kết khi mở trang đặt lại: bộ đếm riêng để việc mở/tải lại trang không ăn vào lượt gửi mật khẩu mới,
+    # nhưng vẫn chặn dò token (mỗi lần gọi là một lần đoán). Rộng hơn `reset` một chút vì mỗi lần mở trang gọi một lần.
+    rate_limit_reset_verify_ip_max: int = 20
+    rate_limit_reset_verify_ip_window_seconds: int = 300
 
     # Dữ liệu khởi tạo bởi `python -m app.cli.seed` (spec §13.2)
     seed_admin_email: str | None = None

@@ -25,6 +25,7 @@ class DaySummary(BaseModel):
 
     business_date: str
     summary: StatusSummary
+    overdue_not_checked_in: int = 0  # phần của `summary.not_checked_in` đã quá hạn (phần còn lại vẫn còn hạn)
 
 
 class CheckinRow(BaseModel):
@@ -54,6 +55,9 @@ class CheckinSummaryOut(BaseModel):
     to_date: str
     active_employees: int  # số nhân viên đang làm việc trong phạm vi được xem
     summary: StatusSummary
+    # Phần của `summary.not_checked_in` đã quá hạn. Tách riêng để giao diện chỉ tô màu cảnh báo khi thật sự quá hạn:
+    # trước giờ hạn, "chưa xác nhận" là trạng thái bình thường (màu trung tính), không phải lỗi.
+    overdue_not_checked_in: int
     days: list[DaySummary]
     items: list[CheckinRow]
     items_total: int  # số dòng khớp bộ lọc trước khi cắt bớt

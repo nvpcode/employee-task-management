@@ -21,6 +21,8 @@ export interface StatusSummary {
 export interface DaySummary {
   business_date: string
   summary: StatusSummary
+  /** Phần của `summary.not_checked_in` đã quá hạn trong ngày đó. */
+  overdue_not_checked_in: number
 }
 
 /** Một dòng (nhân viên, ngày) cần chú ý. */
@@ -45,6 +47,8 @@ export interface CheckinSummary {
   to_date: string
   active_employees: number
   summary: StatusSummary
+  /** Phần của `summary.not_checked_in` đã quá hạn; phần còn lại vẫn còn hạn (trạng thái bình thường). */
+  overdue_not_checked_in: number
   days: DaySummary[]
   items: CheckinRow[]
   items_total: number

@@ -8,6 +8,7 @@ from bson import ObjectId
 from app.features.checkins.schemas import CheckinStatus
 from app.features.reports.aggregation import (
     DayStatus,
+    count_overdue,
     count_tasks,
     group_tasks,
     is_task_overdue,
@@ -74,6 +75,22 @@ def test_per_day_summaries_are_grouped_and_ascending() -> None:
     assert (days[0].summary.on_time, days[0].summary.not_checked_in) == (1, 1)
     assert days[1].summary.late == 1
     assert summary.total == 3  # lượt-ngày, không phải số người
+
+
+def test_overdue_counts_only_unconfirmed_past_deadline() -> None:
+    """Chưa xác nhận còn hạn không tính là quá hạn; trễ (đã xác nhận) cũng không tính vào đây."""
+    items = [
+        day_status("E1", "2026-11-17", S.NOT_CHECKED_IN, overdue=True),
+        day_status("E2", "2026-11-18", S.NOT_CHECKED_IN, overdue=True),
+        day_status("E3", "2026-11-18", S.NOT_CHECKED_IN, overdue=False),
+        day_status("E4", "2026-11-18", S.LATE),
+    ]
+    assert count_overdue(items) == 2
+    _, days = summarize_days(items)
+    assert [(day.business_date, day.summary.not_checked_in, day.overdue_not_checked_in) for day in days] == [
+        ("2026-11-17", 1, 1),
+        ("2026-11-18", 2, 1),
+    ]
 
 
 def test_select_rows_defaults_to_not_checked_in_and_late_only() -> None:

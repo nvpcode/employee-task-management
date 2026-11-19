@@ -87,6 +87,12 @@ class FakeResets:
             if doc["employee_id"] == employee_id and doc["used_at"] is None:
                 doc["used_at"] = now
 
+    async def find_usable(self, token_hash: str, now: datetime) -> dict[str, Any] | None:
+        for doc in self.docs:
+            if doc["token_hash"] == token_hash and doc["used_at"] is None and doc["expires_at"] > now:
+                return doc
+        return None
+
     async def consume(self, token_hash: str, now: datetime) -> dict[str, Any] | None:
         for doc in self.docs:
             if doc["token_hash"] == token_hash and doc["used_at"] is None and doc["expires_at"] > now:

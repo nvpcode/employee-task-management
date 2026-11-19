@@ -45,7 +45,7 @@ export function EmployeeTable({ employees, names, onEdit }: EmployeeTableProps) 
               {names && <td className="px-4 py-3 text-ink-muted">{names.departmentName(employee.department_id)}</td>}
               {names && <td className="px-4 py-3 text-ink-muted">{names.managerName(employee.manager_id)}</td>}
               <td className="px-4 py-3">
-                <ActiveStateLabel active={employee.status === 'active'} activeText="Đang làm việc" inactiveText="Đã nghỉ" />
+                <ActiveStateLabel active={employee.status === 'active'} activeText="Đang làm việc" inactiveText="Ngừng hoạt động" />
               </td>
               {onEdit && (
                 <td className="px-4 py-2 text-right">

@@ -27,7 +27,7 @@ export function NotificationDetail({ log }: { log: NotificationLog }) {
       </div>
       {log.status === 'retrying' && log.next_retry_at && (
         <p className="text-meta text-ink-muted">
-          Thử lại lúc <span className="tabular-nums">{formatDateTime(log.next_retry_at)}</span>
+          Sẽ gửi lại lúc <span className="tabular-nums">{formatDateTime(log.next_retry_at)}</span>
         </p>
       )}
       {log.error_message && <p className="max-w-prose text-label text-ink">{log.error_message}</p>}

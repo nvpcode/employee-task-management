@@ -38,11 +38,23 @@ def summarize_days(items: list[DayStatus]) -> tuple[StatusSummary, list[DaySumma
     Tỷ lệ đúng giờ = on_time / required, `exempt` không vào mẫu số, `None` khi không ai có nghĩa vụ (docs/spec.md §10.1);
     việc tính nằm ở `checkins.mappers.summarize` để dashboard và màn "Nhóm hôm nay" không bao giờ lệch nhau.
     """
-    by_day: dict[str, list[CheckinStatus]] = {}
+    by_day: dict[str, list[DayStatus]] = {}
     for item in items:
-        by_day.setdefault(item.business_date, []).append(item.status)
-    days = [DaySummary(business_date=day, summary=summarize(statuses)) for day, statuses in sorted(by_day.items())]
+        by_day.setdefault(item.business_date, []).append(item)
+    days = [
+        DaySummary(
+            business_date=day,
+            summary=summarize([entry.status for entry in entries]),
+            overdue_not_checked_in=count_overdue(entries),
+        )
+        for day, entries in sorted(by_day.items())
+    ]
     return summarize([item.status for item in items]), days
+
+
+def count_overdue(items: list[DayStatus]) -> int:
+    """Số lượt-ngày chưa xác nhận VÀ đã quá hạn (theo cờ `is_overdue` do `resolve_status` tính, không tự suy lại)."""
+    return sum(1 for item in items if item.status == CheckinStatus.NOT_CHECKED_IN and item.is_overdue)
 
 
 def select_rows(

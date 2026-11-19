@@ -26,6 +26,7 @@ from app.features.auth.rate_limits import (
     login_email_limit,
     login_ip_limit,
     reset_password_ip_limit,
+    reset_password_verify_ip_limit,
 )
 from app.features.auth.reset_email import ResetEmailSender
 from app.features.auth.schemas import (
@@ -35,6 +36,8 @@ from app.features.auth.schemas import (
     MeOut,
     MessageOut,
     ResetPasswordRequest,
+    VerifyResetTokenOut,
+    VerifyResetTokenRequest,
 )
 from app.features.auth.service import AuthService
 from app.features.employees.repository import EmployeeRepository
@@ -114,6 +117,19 @@ async def forgot_password(
     if pending is not None:
         background.add_task(send_reset_email, settings, pending)
     return MessageOut(message=FORGOT_PASSWORD_MESSAGE)
+
+
+@router.post(
+    "/reset-password/verify",
+    response_model=VerifyResetTokenOut,
+    dependencies=[Depends(reset_password_verify_ip_limit)],
+)
+async def verify_reset_token(body: VerifyResetTokenRequest, service: ResetService) -> VerifyResetTokenOut:
+    """Kiểm tra liên kết đặt lại khi mở trang, không tiêu thụ token.
+
+    Luôn trả 200 với `valid` true/false (không dùng mã lỗi, không nêu lý do) để không phân biệt các kiểu token hỏng.
+    """
+    return VerifyResetTokenOut(valid=await service.is_token_usable(body.token))
 
 
 @router.post("/reset-password", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(reset_password_ip_limit)])

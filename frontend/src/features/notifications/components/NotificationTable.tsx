@@ -1,17 +1,20 @@
 import { formatDateTime, formatDayMonth } from '@/lib/business-date'
 
-import type { NotificationLog } from '../types'
+import type { NotificationLog, RetryFeedback } from '../types'
 import { NotificationDetail, mentionedText } from './NotificationDetail'
 import { RetryButton } from './RetryButton'
 
 interface NotificationTableProps {
+  /** Dòng hiển thị (đã phủ trạng thái "đang chờ gửi" nếu vừa bấm Gửi lại thành công). */
   items: NotificationLog[]
   retryingId: string | null
+  feedback: Readonly<Record<string, RetryFeedback>>
   onRetry: (log: NotificationLog) => void
+  onDismissFeedback: (log: NotificationLog) => void
 }
 
 /** Bảng nhật ký gửi cho màn hình rộng (từ `md`); trên điện thoại dùng `NotificationRows`. */
-export function NotificationTable({ items, retryingId, onRetry }: NotificationTableProps) {
+export function NotificationTable({ items, retryingId, feedback, onRetry, onDismissFeedback }: NotificationTableProps) {
   return (
     <div className="overflow-hidden rounded-lg border border-line bg-surface">
       <table className="w-full text-left text-label">
@@ -41,7 +44,14 @@ export function NotificationTable({ items, retryingId, onRetry }: NotificationTa
               </td>
               <td className="px-4 py-3 tabular-nums text-ink-muted">{log.sent_at ? formatDateTime(log.sent_at) : '—'}</td>
               <td className="px-4 py-3 text-right">
-                <RetryButton log={log} busy={retryingId === log.id} locked={retryingId !== null} onRetry={onRetry} />
+                <RetryButton
+                  log={log}
+                  busy={retryingId === log.id}
+                  locked={retryingId !== null}
+                  feedback={feedback[log.id]}
+                  onRetry={onRetry}
+                  onDismissFeedback={onDismissFeedback}
+                />
               </td>
             </tr>
           ))}

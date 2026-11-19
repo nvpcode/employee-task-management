@@ -176,6 +176,39 @@ async def test_email_has_link_expiry_and_no_password() -> None:
     assert "MatKhauCu12345" not in email.text + email.html
 
 
+async def test_verify_valid_token_is_true_and_does_not_consume_it() -> None:
+    service, _, resets, _ = build(make_employee())
+    pending = await service.request_reset("an@example.com")
+    assert pending is not None
+
+    assert await service.is_token_usable(pending.token) is True
+    assert await service.is_token_usable(pending.token) is True  # gọi lại vẫn đúng: không tiêu thụ
+    assert resets.docs[0]["used_at"] is None
+
+    await service.reset_password(pending.token, NEW_PASSWORD)  # token vẫn dùng được sau khi kiểm tra
+
+
+async def test_verify_garbage_expired_used_and_inactive_are_all_false() -> None:
+    person = make_employee()
+    service, _, resets, _ = build(person)
+    assert await service.is_token_usable("token-bay-ra") is False
+
+    expired = await service.request_reset("an@example.com")
+    assert expired is not None
+    resets.docs[-1]["expires_at"] = utcnow() - timedelta(seconds=1)
+    assert await service.is_token_usable(expired.token) is False
+
+    used = await service.request_reset("an@example.com")
+    assert used is not None
+    await service.reset_password(used.token, NEW_PASSWORD)
+    assert await service.is_token_usable(used.token) is False
+
+    pending = await service.request_reset("an@example.com")
+    assert pending is not None
+    person["status"] = "inactive"  # khớp `reset_password`: tài khoản ngừng hoạt động thì liên kết không dùng được
+    assert await service.is_token_usable(pending.token) is False
+
+
 def test_email_html_escapes_name() -> None:
     from app.features.auth.password_reset_service import PendingReset
 

@@ -19,7 +19,7 @@ export function formatDeadline(deadlineAt: string, minutesLeft: number): string 
 
 /** Lý do miễn trừ dạng ngắn cho danh sách nhóm. */
 export const EXEMPT_REASON_LABEL: Record<ExemptReason, string> = {
-  inactive: 'đã nghỉ việc',
+  inactive: 'tài khoản ngừng hoạt động',
   holiday: 'ngày lễ',
   not_working_day: 'không làm việc',
   leave: 'nghỉ phép',

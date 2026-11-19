@@ -38,6 +38,13 @@ class PasswordResetRepository:
             {"$set": {"used_at": now}},
         )
 
+    async def find_usable(self, token_hash: str, now: datetime) -> dict[str, Any] | None:
+        """Tìm token còn dùng được (đúng băm, chưa dùng, còn hạn) mà KHÔNG đánh dấu đã dùng.
+
+        Cùng điều kiện với `consume` để "kiểm tra trước" và "tiêu thụ" luôn cho cùng kết quả tại cùng thời điểm.
+        """
+        return await self._col.find_one({"token_hash": token_hash, "used_at": None, "expires_at": {"$gt": now}})
+
     async def consume(self, token_hash: str, now: datetime) -> dict[str, Any] | None:
         """Tiêu thụ token NGUYÊN TỬ: một `find_one_and_update` có điều kiện (đúng băm, chưa dùng, còn hạn).
 

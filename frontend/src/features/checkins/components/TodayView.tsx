@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/StatePanels'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { SuccessNotice } from '@/components/ui/SuccessNotice'
 import { getErrorMessage } from '@/lib/api/errors'
 import { formatLongDate } from '@/lib/business-date'
 import { QuickAddTask, TaskItem, type Task, type TaskStatus } from '@/features/tasks'
@@ -47,9 +48,11 @@ function TodayContent({ today, receivedAt }: { today: Today; receivedAt: number 
             )}
           </h2>
 
-          <p role="status" className={notice ? 'border-b border-line px-4 py-2.5 text-label text-success md:px-5' : 'sr-only'}>
-            {notice}
-          </p>
+          {notice && (
+            <div className="border-b border-line px-4 py-3 md:px-5">
+              <SuccessNotice onDismiss={() => setNotice('')}>{notice}</SuccessNotice>
+            </div>
+          )}
 
           {today.tasks.length === 0 ? (
             <div className="p-4 md:p-5">

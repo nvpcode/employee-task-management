@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { Button } from '@/components/ui/Button'
 import { InlineAlert } from '@/components/ui/InlineAlert'
-import { CheckCircleIcon } from '@/components/ui/icons'
+import { SuccessNotice } from '@/components/ui/SuccessNotice'
 import { TextField } from '@/components/ui/TextField'
 import { ApiError, getErrorMessage } from '@/lib/api/errors'
 
@@ -33,12 +33,9 @@ export function ForgotPasswordForm() {
   if (forgot.isSuccess) {
     return (
       <div className="flex flex-col gap-4">
-        <div role="status" className="flex gap-2.5 rounded-md bg-success-soft px-3 py-2.5 text-success">
-          <CheckCircleIcon className="mt-0.5 size-5 shrink-0" />
-          <p className="text-label font-medium">
-            Nếu email tồn tại trong hệ thống, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu.
-          </p>
-        </div>
+        {/* Câu chữ cố ý trung lập (không xác nhận email có tồn tại), nhưng yêu cầu gửi đi đã thành công thật, nên vẫn
+            dùng kiểu thông báo thành công chung như trước đây. */}
+        <SuccessNotice>Nếu email tồn tại trong hệ thống, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu.</SuccessNotice>
         <p className="text-label text-ink-muted">
           Liên kết có hiệu lực 30 phút. Nếu chưa thấy email, hãy kiểm tra thư mục thư rác, hoặc thử lại sau vài phút.
         </p>
@@ -78,6 +75,8 @@ export function ForgotPasswordForm() {
       <Button type="submit" loading={forgot.isPending} disabled={!email.trim()}>
         Gửi liên kết đặt lại
       </Button>
+      {/* Nút mờ khi ô trống là trạng thái vô hiệu hóa chuẩn (như LoginForm); dòng này nói rõ vì sao, để không trông như lỗi. */}
+      {!email.trim() && <p className="-mt-2 text-meta text-ink-muted">Nhập email để gửi liên kết.</p>}
       <Link to="/login" className="inline-flex min-h-11 items-center self-start text-label text-accent underline underline-offset-2">
         Quay lại đăng nhập
       </Link>

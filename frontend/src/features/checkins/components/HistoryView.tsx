@@ -1,13 +1,14 @@
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/Button'
+import { validateDateRange } from '@/components/ui/DateRangeFilter'
 import { Pagination } from '@/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/StatePanels'
 import { useCurrentUser } from '@/features/auth'
 import { getErrorMessage } from '@/lib/api/errors'
 
 import { summarizeHistory } from '../history-labels'
-import { DEFAULT_RANGE_DAYS, lastDays, rangeError } from '../history-range'
+import { defaultHistoryFilters, HISTORY_RANGE_RULES } from '../history-range'
 import { useCheckinHistory } from '../hooks'
 import type { HistoryFilters } from '../types'
 import { HistoryFilterBar } from './HistoryFilterBar'
@@ -16,10 +17,6 @@ import { HistoryTable } from './HistoryTable'
 
 const PAGE_SIZE = 20
 
-function defaultFilters(): HistoryFilters {
-  return { ...lastDays(DEFAULT_RANGE_DAYS), employeeId: '' }
-}
-
 /**
  * Màn "Lịch sử xác nhận" (docs/spec.md §3.5): các lần xác nhận đã có, mới nhất trước. Phạm vi do backend quyết định
  * (nhân viên: của mình; quản lý: nhóm trực tiếp; HR/ADMIN: toàn công ty). Người xem nhiều người thấy tên trên mỗi dòng.
@@ -27,9 +24,9 @@ function defaultFilters(): HistoryFilters {
 export function HistoryView() {
   const user = useCurrentUser()
   const isTeamViewer = user.role !== 'EMPLOYEE'
-  const [filters, setFilters] = useState<HistoryFilters>(defaultFilters)
+  const [filters, setFilters] = useState<HistoryFilters>(defaultHistoryFilters)
   const [page, setPage] = useState(1)
-  const invalidRange = rangeError(filters.from, filters.to)
+  const invalidRange = validateDateRange(filters, HISTORY_RANGE_RULES)
 
   const { data, error, isPending, refetch } = useCheckinHistory(filters, { page, limit: PAGE_SIZE }, invalidRange === null)
 
@@ -43,15 +40,8 @@ export function HistoryView() {
       <HistoryFilterBar
         filters={filters}
         canPickEmployee={isTeamViewer}
-        rangeError={invalidRange}
         onChange={updateFilters}
       />
-
-      <p className="max-w-prose text-meta text-ink-muted">
-        {isTeamViewer
-          ? 'Chỉ hiện các ngày đã xác nhận (đúng giờ hoặc trễ). Ngày chưa xác nhận hoặc được miễn trừ không có bản ghi; xem ở "Nhóm hôm nay" hoặc "Tổng quan".'
-          : 'Chỉ hiện các ngày bạn đã xác nhận (đúng giờ hoặc trễ). Ngày chưa xác nhận, nghỉ phép hoặc ngày lễ không có bản ghi nên không xuất hiện ở đây.'}
-      </p>
 
       <Results
         data={data}
@@ -130,6 +120,12 @@ function Results({
           <Pagination page={data.page} limit={data.limit} total={data.total} onPageChange={onPageChange} />
         </>
       )}
+      {/* Chú thích đặt dưới kết quả, một câu, để không chen giữa bộ lọc và danh sách. */}
+      <p className="max-w-prose text-meta text-ink-muted">
+        {showEmployee
+          ? 'Chỉ có ngày đã xác nhận; ngày chưa xác nhận hoặc miễn trừ xem ở "Tổng quan".'
+          : 'Chỉ có ngày bạn đã xác nhận; ngày nghỉ phép hoặc ngày lễ không có bản ghi.'}
+      </p>
     </>
   )
 }

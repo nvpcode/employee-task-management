@@ -5,7 +5,7 @@ const MAX_OPTIONS = 100
 
 /**
  * Danh sách nhân viên để chọn làm bộ lọc lịch sử. Lấy từ danh sách nhân viên trong phạm vi người xem (backend đã giới
- * hạn: quản lý chỉ thấy nhóm trực tiếp). Lấy cả người đã nghỉ việc vì họ vẫn còn bản ghi lịch sử cần tra cứu.
+ * hạn: quản lý chỉ thấy nhóm trực tiếp). Lấy cả tài khoản ngừng hoạt động vì họ vẫn còn bản ghi lịch sử cần tra cứu.
  */
 export function useHistoryEmployees() {
   const employees = useEmployees({ q: '', status: '' }, { page: 1, limit: MAX_OPTIONS })

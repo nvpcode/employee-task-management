@@ -1,21 +1,25 @@
 import { EmptyState } from '@/components/ui/StatePanels'
+import { CheckinStatusLabel } from '@/features/checkins'
 import { formatClock, formatDayMonth } from '@/lib/business-date'
 
-import type { CheckinRow } from '../types'
-import { AttentionStatusLabel } from './AttentionStatusLabel'
+import type { CheckinRow, CheckinStatus, StatusSummary } from '../types'
+import { AttentionFilter } from './AttentionFilter'
 
 interface AttentionListProps {
   items: CheckinRow[]
   total: number
   truncated: boolean
-  /** true khi đang xem danh sách mặc định (chưa xác nhận + trễ); chỉ ảnh hưởng câu nói khi danh sách trống. */
-  isDefaultList: boolean
+  /** Trạng thái đang lọc; rỗng là danh sách mặc định (chưa xác nhận + trễ). */
+  status: CheckinStatus | ''
+  /** Tổng hợp theo trạng thái của cả khoảng, cấp số cho các nút lọc. */
+  summary: StatusSummary
+  onStatusChange: (status: CheckinStatus | '') => void
 }
 
 const rowKey = (row: CheckinRow) => `${row.employee_id}-${row.business_date}`
 
 /** Bảng cho màn hình rộng (từ `md`). */
-function AttentionTable({ items }: { items: CheckinRow[] }) {
+function AttentionTable({ items, showDepartment }: { items: CheckinRow[]; showDepartment: boolean }) {
   return (
     <div className="overflow-hidden rounded-lg border border-line bg-surface">
       <table className="w-full text-left text-label">
@@ -23,7 +27,7 @@ function AttentionTable({ items }: { items: CheckinRow[] }) {
           <tr>
             <th scope="col" className="px-4 py-3">Ngày</th>
             <th scope="col" className="px-4 py-3">Họ tên</th>
-            <th scope="col" className="px-4 py-3">Phòng ban</th>
+            {showDepartment && <th scope="col" className="px-4 py-3">Phòng ban</th>}
             <th scope="col" className="px-4 py-3">Trạng thái</th>
             <th scope="col" className="px-4 py-3">Xác nhận lúc</th>
           </tr>
@@ -36,9 +40,9 @@ function AttentionTable({ items }: { items: CheckinRow[] }) {
                 <span className="font-medium text-ink">{row.full_name}</span>
                 <span className="ml-2 text-meta tabular-nums text-ink-muted">{row.employee_code}</span>
               </td>
-              <td className="px-4 py-3 text-ink-muted">{row.department_name ?? '—'}</td>
+              {showDepartment && <td className="px-4 py-3 text-ink-muted">{row.department_name ?? '—'}</td>}
               <td className="px-4 py-3">
-                <AttentionStatusLabel row={row} />
+                <CheckinStatusLabel item={row} />
               </td>
               <td className="px-4 py-3 tabular-nums text-ink-muted">
                 {row.confirmed_at ? formatClock(row.confirmed_at) : '—'}
@@ -71,7 +75,7 @@ function AttentionRows({ items }: { items: CheckinRow[] }) {
             </p>
           </div>
           <div className="mt-2">
-            <AttentionStatusLabel row={row} />
+            <CheckinStatusLabel item={row} />
           </div>
         </li>
       ))}
@@ -80,24 +84,23 @@ function AttentionRows({ items }: { items: CheckinRow[] }) {
 }
 
 /** Danh sách người cần chú ý (chưa xác nhận, trễ) để quản lý/HR nhắc ngay. */
-export function AttentionList({ items, total, truncated, isDefaultList }: AttentionListProps) {
+export function AttentionList({ items, total, truncated, status, summary, onStatusChange }: AttentionListProps) {
   return (
     <section aria-labelledby="dashboard-attention" className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h2 id="dashboard-attention" className="text-heading font-semibold text-ink">
-          Cần chú ý
-        </h2>
-        {total > 0 && (
-          <p className="text-meta text-ink-muted tabular-nums">
-            {truncated ? `Hiển thị ${items.length} trên ${total} dòng. Hãy thu hẹp khoảng ngày hoặc phòng ban.` : `${total} dòng`}
-          </p>
-        )}
-      </div>
+      <h2 id="dashboard-attention" className="text-heading font-semibold text-ink">
+        Cần chú ý
+      </h2>
+      <AttentionFilter value={status} summary={summary} onChange={onStatusChange} />
+      {total > 0 && (
+        <p className="text-meta text-ink-muted tabular-nums">
+          {truncated ? `Hiển thị ${items.length} trên ${total} dòng. Hãy thu hẹp khoảng ngày hoặc phòng ban.` : `${total} dòng`}
+        </p>
+      )}
 
       {items.length === 0 ? (
         <EmptyState
           message={
-            isDefaultList
+            status === ''
               ? 'Không có ai chưa xác nhận hoặc trễ trong khoảng này.'
               : 'Không có dòng nào khớp trạng thái đã chọn trong khoảng này.'
           }
@@ -105,7 +108,7 @@ export function AttentionList({ items, total, truncated, isDefaultList }: Attent
       ) : (
         <>
           <div className="hidden md:block">
-            <AttentionTable items={items} />
+            <AttentionTable items={items} showDepartment={items.some((row) => row.department_name)} />
           </div>
           <div className="md:hidden">
             <AttentionRows items={items} />

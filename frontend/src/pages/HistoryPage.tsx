@@ -7,7 +7,7 @@ export function HistoryPage() {
     <>
       <PageHeader
         title="Lịch sử xác nhận"
-        description="Các lần xác nhận kế hoạch công việc, mới nhất trước. Giờ hiển thị theo giờ Việt Nam."
+        description="Các lần xác nhận kế hoạch công việc, mới nhất trước, chỉ gồm các ngày đã xác nhận. Giờ hiển thị theo giờ Việt Nam."
       />
       <HistoryView />
     </>

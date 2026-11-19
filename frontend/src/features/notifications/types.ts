@@ -56,6 +56,12 @@ export interface DateRange {
   to: string
 }
 
+/**
+ * Phản hồi của thao tác "Gửi lại" gắn với đúng dòng vừa bấm (thay cho thông báo chung ở đầu danh sách, nơi người
+ * dùng ở dòng thứ 15 không nhìn thấy).
+ */
+export type RetryFeedback = { kind: 'queued'; recipient: string } | { kind: 'error'; message: string }
+
 /** Quy tắc nhắc (khớp `RuleOut`). */
 export interface NotificationRule {
   code: string

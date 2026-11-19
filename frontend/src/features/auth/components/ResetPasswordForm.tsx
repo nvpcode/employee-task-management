@@ -6,7 +6,7 @@ import { InlineAlert } from '@/components/ui/InlineAlert'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { ApiError, getErrorMessage } from '@/lib/api/errors'
 
-import { useResetPassword } from '../hooks'
+import { useResetPassword, useVerifyResetToken } from '../hooks'
 import { allRulesPassed, evaluatePasswordRules } from '../password-rules'
 import { PasswordRules } from './PasswordRules'
 
@@ -41,14 +41,31 @@ function describeResetError(error: unknown): { message: string; hint: string; li
 
 const LINK_CLASS = 'inline-flex min-h-11 items-center self-start text-label text-accent underline underline-offset-2'
 
+/** Tiêu đề trang; khi liên kết hỏng thì không hứa hẹn bước "sau khi đặt xong" vì người dùng không đặt được. */
+function ResetHeading({ broken }: { broken: boolean }) {
+  return (
+    <>
+      <h1 className="text-title font-semibold text-ink">{broken ? 'Liên kết không dùng được' : 'Đặt mật khẩu mới'}</h1>
+      {!broken && (
+        <p className="mt-1 text-label text-ink-muted">
+          Sau khi đặt xong, bạn sẽ được chuyển về trang đăng nhập và các phiên đăng nhập cũ sẽ bị đăng xuất.
+        </p>
+      )}
+      <div className="mb-6" />
+    </>
+  )
+}
+
 /**
  * Form đặt mật khẩu mới từ liên kết email. Token được giữ trong state rồi XÓA khỏi URL (`replaceState`) để không nằm
- * lại trong lịch sử trình duyệt. Thành công thì chuyển về `/login` kèm thông báo; không tự đăng nhập.
+ * lại trong lịch sử trình duyệt. Khi mở trang, liên kết được kiểm tra trước (không tiêu thụ token) để báo liên kết hỏng
+ * ngay. Thành công thì chuyển về `/login` kèm thông báo; không tự đăng nhập.
  */
 export function ResetPasswordForm() {
   const navigate = useNavigate()
   const reset = useResetPassword()
   const [token] = useState(readTokenFromUrl)
+  const verify = useVerifyResetToken(token)
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
 
@@ -62,16 +79,37 @@ export function ResetPasswordForm() {
   const rules = evaluatePasswordRules(password, confirm)
   const canSubmit = allRulesPassed(rules)
 
-  if (!token) {
+  // Thiếu token hoặc backend báo token không dùng được: báo ngay, không bắt người dùng gõ mật khẩu rồi mới biết.
+  // Lỗi mạng khi kiểm tra KHÔNG rơi vào nhánh này: form vẫn hiện vì bước gửi còn kiểm tra token lần nữa.
+  if (!token || verify.data?.valid === false) {
     return (
-      <div className="flex flex-col gap-4">
-        <InlineAlert hint="Liên kết trong email chỉ dùng được một lần trong 30 phút. Hãy yêu cầu liên kết mới.">
-          Không tìm thấy liên kết đặt lại mật khẩu hợp lệ.
-        </InlineAlert>
-        <Link to="/forgot-password" className={LINK_CLASS}>
-          Yêu cầu liên kết mới
-        </Link>
-      </div>
+      <>
+        <ResetHeading broken />
+        <div className="flex flex-col gap-4">
+          <InlineAlert hint="Liên kết trong email chỉ dùng được một lần trong 30 phút. Hãy yêu cầu liên kết mới.">
+            Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.
+          </InlineAlert>
+          <div className="flex flex-wrap gap-x-5">
+            <Link to="/forgot-password" className={LINK_CLASS}>
+              Yêu cầu liên kết mới
+            </Link>
+            <Link to="/login" className={LINK_CLASS}>
+              Quay lại đăng nhập
+            </Link>
+          </div>
+        </div>
+      </>
+    )
+  }
+
+  if (verify.isPending) {
+    return (
+      <>
+        <ResetHeading broken={false} />
+        <p role="status" className="py-4 text-label text-ink-muted">
+          Đang kiểm tra liên kết…
+        </p>
+      </>
     )
   }
 
@@ -90,6 +128,8 @@ export function ResetPasswordForm() {
   const failure = reset.isError ? describeResetError(reset.error) : null
 
   return (
+    <>
+    <ResetHeading broken={false} />
     <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
       <PasswordField
         label="Mật khẩu mới"
@@ -119,5 +159,6 @@ export function ResetPasswordForm() {
         </Link>
       )}
     </form>
+    </>
   )
 }

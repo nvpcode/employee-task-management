@@ -38,17 +38,17 @@ export function TaskSection({ data }: { data: TaskSummary }) {
               )
             })}
           </ul>
-          <p className="flex flex-wrap items-center gap-2 text-label text-ink">
+          {/* Một câu duy nhất mang cả biểu tượng + chữ + màu: trước đây viên "Quá hạn" đứng cạnh câu "N việc… đã quá hạn"
+              nói cùng một ý hai lần. Không có việc quá hạn là bình thường nên để chữ xám im lặng, không cần nhãn. */}
+          <p className="text-label text-ink">
             {totals.overdue > 0 ? (
-              <StatusLabel tone="danger" icon={<AlertCircleIcon className="size-4" />}>
-                Quá hạn
+              // Cảnh Báo, không Nguy Hiểm: quá hạn là việc cần nhắc, cùng tông với trễ/quá hạn của check-in.
+              <StatusLabel tone="warning" icon={<AlertCircleIcon className="size-4" />}>
+                <span className="tabular-nums">{totals.overdue} việc còn phải làm đã quá hạn</span>
               </StatusLabel>
-            ) : null}
-            <span className="tabular-nums">
-              {totals.overdue > 0
-                ? `${totals.overdue} việc còn phải làm đã quá hạn`
-                : 'Không có việc nào quá hạn.'}
-            </span>
+            ) : (
+              <span className="text-ink-muted">Không có việc nào quá hạn.</span>
+            )}
           </p>
         </>
       )}

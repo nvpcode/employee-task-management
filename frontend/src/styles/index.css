@@ -38,9 +38,11 @@
   --color-success-soft: #e1f1e7;
   --color-warning: #7a4a00;         /* dành cho "trễ" ở Phase 2 */
   --color-warning-soft: #fbeed3;
+  /* hover của nút "caution" (nền warning): chữ trắng 10.59:1; so với nền warning-soft của khung xác nhận 9.22:1 (cần >= 3:1 cho viền nút) */
+  --color-warning-strong: #5c3600;
   --color-danger: #9f2419;
   --color-danger-soft: #fbe8e5;
-  --color-quiet: #4b5d5a;           /* trạng thái trung tính (đã nghỉ, chưa xác nhận) */
+  --color-quiet: #4b5d5a;           /* trạng thái trung tính (ngừng hoạt động, chưa xác nhận) */
   --color-quiet-soft: #ebeae3;
 }
 

@@ -35,7 +35,7 @@ export function EmployeeRows({ employees, names, onEdit }: EmployeeRowsProps) {
                 </p>
               )}
             </div>
-            <ActiveStateLabel active={employee.status === 'active'} activeText="Đang làm việc" inactiveText="Đã nghỉ" />
+            <ActiveStateLabel active={employee.status === 'active'} activeText="Đang làm việc" inactiveText="Ngừng hoạt động" />
           </div>
           {onEdit && (
             <div>

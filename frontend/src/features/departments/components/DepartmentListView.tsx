@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Pagination } from '@/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/StatePanels'
+import { SuccessNotice } from '@/components/ui/SuccessNotice'
 import { TextField } from '@/components/ui/TextField'
 import { getErrorMessage } from '@/lib/api/errors'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
@@ -17,12 +18,14 @@ const PAGE_SIZE = 20
 interface DepartmentListViewProps {
   /** Thông báo kết quả của lần tạo/sửa vừa xong. */
   notice: string | null
+  onDismissNotice: () => void
+  /** Chỉ dùng cho nút trong trạng thái trống; nút "Thêm phòng ban" chính nằm trên header của trang. */
   onCreate: () => void
   onEdit: (department: Department) => void
 }
 
 /** Danh sách phòng ban có tìm kiếm và phân trang. Bảng cho màn hình rộng, hàng xếp chồng cho điện thoại. */
-export function DepartmentListView({ notice, onCreate, onEdit }: DepartmentListViewProps) {
+export function DepartmentListView({ notice, onDismissNotice, onCreate, onEdit }: DepartmentListViewProps) {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const debouncedSearch = useDebouncedValue(search)
@@ -33,13 +36,10 @@ export function DepartmentListView({ notice, onCreate, onEdit }: DepartmentListV
   return (
     <section>
       {notice && (
-        <p role="status" className="mb-4 max-w-prose rounded-md bg-success-soft px-3 py-2.5 text-label font-medium text-success">
+        <SuccessNotice className="mb-4" onDismiss={onDismissNotice}>
           {notice}
-        </p>
+        </SuccessNotice>
       )}
-      <div className="mb-4">
-        <Button onClick={onCreate}>Thêm phòng ban</Button>
-      </div>
       <div className="mb-5 max-w-md">
         <TextField
           label="Tìm kiếm"

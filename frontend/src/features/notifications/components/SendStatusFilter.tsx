@@ -5,7 +5,7 @@ const OPTIONS: ReadonlyArray<{ value: StatusFilterValue; label: string; count: (
   { value: 'sent', label: 'Thành công', count: (s) => s.sent },
   { value: 'failed', label: 'Thất bại', count: (s) => s.failed },
   { value: 'cancelled', label: 'Đã hủy', count: (s) => s.cancelled },
-  { value: 'waiting', label: 'Đang chờ/thử lại', count: (s) => s.waiting },
+  { value: 'waiting', label: 'Đang chờ gửi', count: (s) => s.waiting },
 ]
 
 interface SendStatusFilterProps {
