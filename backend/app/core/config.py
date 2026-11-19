@@ -22,7 +22,32 @@ class Settings(BaseSettings):
     # Chính sách nghỉ phép (spec §3.6): HR đổi qua biến môi trường, không viết cứng trong code.
     leave_sick_backdate_days: int = 3  # nghỉ ốm được xin bù cho tối đa số ngày đã qua này; loại khác không được xin ngày đã qua
 
-    mongodb_uri: str ="mongodb://mongo:27017"
+    # Lịch nhắc (spec §9.1). Chỉ dùng làm giá trị khởi tạo cho `notification_rules` (script seed); sau đó DB là nguồn sự thật
+    # nên đổi giờ nhắc trong DB không bị ghi đè khi seed lại.
+    reminder_1_time: str = "09:05"
+    reminder_2_enabled: bool = True
+    reminder_2_time: str = "09:30"
+    escalation_enabled: bool = False
+    escalation_time: str = "10:00"
+
+    # Gửi email (spec §9). Bí mật chỉ nằm trong môi trường. `smtp_host` rỗng nghĩa là chưa cấu hình: thông báo bị đánh dấu failed.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+    smtp_starttls: bool = True  # cổng 587: nâng cấp TLS sau khi kết nối
+    smtp_use_ssl: bool = False  # cổng 465: TLS ngay từ đầu (không dùng chung với starttls)
+    smtp_timeout_seconds: int = 15
+    # Khi đặt, MỌI email bị chuyển tới địa chỉ này (kèm ghi chú người nhận gốc) để thử hệ thống mà không gửi cho người thật.
+    email_redirect_to: str = ""
+
+    # Gửi lại và chạy bù (spec §9.2). Chạy bù: Beat bỏ lỡ lịch thì vẫn nhắc nếu chưa quá bấy nhiêu phút kể từ giờ nhắc.
+    notification_max_attempts: int = 3
+    notification_retry_base_seconds: int = 60  # lần thử lại thứ n chờ base * 5^(n-1) giây (60, 300, ...)
+    notification_catchup_minutes: int = 60
+
+    mongodb_uri: str = "mongodb://mongo:27017"
     mongodb_db: str = "employee_task_management"
     redis_url: str = "redis://redis:6379/0"
 

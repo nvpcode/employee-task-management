@@ -1,4 +1,4 @@
-# Môi trường chạy nội bộ (docs/spec.md §6). Worker/Beat của Celery sẽ được thêm ở Phase 3.
+# Môi trường chạy nội bộ (docs/spec.md §6). Gồm API, Celery Worker + Beat (email nhắc), MongoDB, Redis và frontend.
 # Khởi động: sao chép .env.example thành .env, điền JWT_SECRET, rồi `docker compose up --build`.
 
 services:
@@ -39,6 +39,28 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+
+  # Celery Worker: gửi email nhắc. Dùng chung image với backend, chỉ khác lệnh chạy.
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=info", "--concurrency=2"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Celery Beat: mỗi phút kích hoạt `notifications.tick`. Chỉ chạy MỘT bản (hai bản sẽ lập lịch trùng, dù khóa chống trùng vẫn bảo vệ).
+  beat:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    # Lưu trạng thái lịch ở /tmp (user thường không ghi được vào /srv); mất khi tạo lại container là chấp nhận được
+    # vì lịch chỉ là "mỗi 60 giây", không có mốc cần nhớ.
+    command: ["celery", "-A", "app.workers.celery_app", "beat", "--loglevel=info", "--schedule=/tmp/celerybeat-schedule"]
+    depends_on:
+      backend:
+        condition: service_healthy
 
   frontend:
     build: ./frontend

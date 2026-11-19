@@ -418,6 +418,16 @@ FRONTEND_BASE_URL=http://localhost:3000
 7. Nếu lỗi tạm thời, retry có backoff; nếu lỗi xác thực/cấu hình, đánh dấu thất bại và cảnh báo Admin.
 8. Có cơ chế catch-up khi scheduler bỏ lỡ lịch: kiểm tra chạy bù có giới hạn, tránh nhắc vô nghĩa quá muộn; phạm vi và TTL catch-up cần cấu hình.
 
+**Triển khai (Phase 3, `backend/app/features/notifications/` và `backend/app/workers/`):**
+- Beat chạy tác vụ `notifications.tick` **mỗi phút**; tick đọc `notification_rules` trong DB, tính giờ nhắc theo múi giờ lịch của TỪNG nhân viên (`rule_due_at`), và chỉ xét quy tắc đang trong cửa sổ `[giờ nhắc, giờ nhắc + NOTIFICATION_CATCHUP_MINUTES)` (mặc định 60 phút, chính là cơ chế chạy bù).
+- Chỉ nhắc người **chưa xác nhận VÀ đã quá hạn của chính họ**, dùng chung hàm `resolve_status` với màn "Hôm nay" nên không bao giờ lệch (loại người đã xác nhận, nghỉ phép phủ hạn, ngày lễ, ngày không làm việc, tài khoản ngừng).
+- Khi chạy bù sau gián đoạn qua nhiều mốc, mỗi người chỉ nhận **một** thư: quy tắc mức cao nhất đang trong cửa sổ (không dồn nhắc lần 1 và lần 2).
+- Báo quản lý (`MANAGER_ESCALATION`, mức 3, mặc định tắt): **một thư tổng hợp** cho mỗi (quản lý trực tiếp, ngày) liệt kê người vẫn chưa xác nhận; nhân viên không có quản lý bị bỏ qua (MVP một cấp).
+- Tác vụ `notifications.send` nhận thông báo bằng thao tác nguyên tử (`claim`: `pending|retrying` → `sending`), **kiểm tra lại điều kiện lúc gửi** (TC08), gửi qua SMTP rồi ghi `sent` kèm `Message-ID`. Lỗi tạm thời (mạng, timeout, 4xx) thử lại với backoff `NOTIFICATION_RETRY_BASE_SECONDS × 5^(n-1)` tối đa `NOTIFICATION_MAX_ATTEMPTS` lần; lỗi vĩnh viễn (sai tài khoản, 5xx, thiếu `SMTP_HOST`) `failed` ngay. `failed` ghi log mức ERROR để Admin theo dõi; giao diện xem nhật ký thuộc Phase 4.
+- Thông báo bị bỏ quên (Redis mất tin nhắn, worker chết, TC15) được tick đưa lại vào hàng đợi; `claim` nguyên tử bảo đảm gửi lại không gây gửi trùng. Khoảng hở còn lại: worker chết đúng giữa lúc SMTP đã nhận thư và lúc ghi `sent` có thể gửi thêm một thư nhắc thừa.
+- `EMAIL_REDIRECT_TO`: khi đặt, mọi email chuyển về địa chỉ đó (tiêu đề ghi người nhận gốc) để thử mà không làm phiền người thật.
+- `notification_logs` lưu thêm `recipient_id`, `rule_code`, `employee_ids` (những người được nhắc tới; thư nhắc nhân viên có đúng một phần tử), `next_retry_at`, `locked_at` ngoài các trường ở §7.3.
+
 ### 9.3. Nội dung email tham khảo
 **Subject:** `[Daily Task] Bạn chưa xác nhận công việc ngày 17/11/2026`
 

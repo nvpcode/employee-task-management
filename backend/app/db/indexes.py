@@ -49,6 +49,15 @@ _INDEXES: dict[str, list[IndexModel]] = {
         ),
         IndexModel([("business_date", ASCENDING), ("status", ASCENDING)], name="ix_date_status"),
     ],
+    collections.NOTIFICATION_RULES: [
+        IndexModel([("code", ASCENDING)], unique=True, name="uq_code"),
+    ],
+    collections.NOTIFICATION_LOGS: [
+        # Chốt chặn cuối cùng chống gửi trùng: Beat chạy lặp hay worker nhận hai lần đều không tạo được hai thông báo (TC07).
+        IndexModel([("idempotency_key", ASCENDING)], unique=True, name="uq_idempotency_key"),
+        IndexModel([("business_date", ASCENDING), ("status", ASCENDING)], name="ix_date_status"),
+        IndexModel([("status", ASCENDING), ("created_at", ASCENDING)], name="ix_status_created"),
+    ],
     collections.LOGIN_LOGS: [
         IndexModel([("user_id", ASCENDING), ("logged_in_at", DESCENDING)], name="ix_user_time"),
     ],

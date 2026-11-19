@@ -3,7 +3,9 @@
 Idempotent: chạy lại nhiều lần không tạo trùng. Gồm:
   1. Tài khoản ADMIN đầu tiên (từ `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`; buộc đổi mật khẩu ở lần đăng nhập đầu).
   2. Lịch làm việc mặc định (từ `APP_TIMEZONE`, `CHECKIN_DEADLINE`, `DEFAULT_WORKDAYS`) nếu chưa có lịch mặc định nào.
-  3. Ngày lễ mẫu CỐ ĐỊNH THEO DƯƠNG LỊCH, chỉ khi bật `SEED_SAMPLE_HOLIDAYS=true`. Không seed Tết hay ngày nghỉ bù vì thay đổi theo
+  3. Bộ quy tắc nhắc mặc định (`notification_rules`) từ cấu hình môi trường; thiếu quy tắc nào thì thêm quy tắc đó, không ghi đè
+     quy tắc đã có (Admin có thể đã chỉnh giờ).
+  4. Ngày lễ mẫu CỐ ĐỊNH THEO DƯƠNG LỊCH, chỉ khi bật `SEED_SAMPLE_HOLIDAYS=true`. Không seed Tết hay ngày nghỉ bù vì thay đổi theo
      năm; HR phải tự rà soát và khai báo ngày lễ chính thức.
 """
 
@@ -28,6 +30,8 @@ from app.features.employees.factory import new_employee_document
 from app.features.employees.repository import EmployeeRepository
 from app.features.holidays.repository import HolidayRepository
 from app.features.holidays.schemas import SCOPE_COMPANY
+from app.features.notifications.defaults import default_rules
+from app.features.notifications.rules_repository import NotificationRuleRepository
 from app.features.schedules.repository import ScheduleRepository
 
 logger = logging.getLogger(__name__)
@@ -100,6 +104,17 @@ async def _seed_default_schedule(db: AsyncDatabase, settings: Settings) -> None:
     logger.info("Đã tạo lịch làm việc mặc định '%s'.", DEFAULT_SCHEDULE_NAME)
 
 
+async def _seed_notification_rules(db: AsyncDatabase, settings: Settings) -> None:
+    """Thêm các quy tắc nhắc mặc định còn thiếu. Giờ nhắc từ biến môi trường chỉ có tác dụng ở lần tạo đầu tiên."""
+    rules = NotificationRuleRepository(db)
+    created = 0
+    for rule in default_rules(settings):
+        now = utcnow()
+        if await rules.insert_if_missing({**rule, "created_at": now, "updated_at": now}):
+            created += 1
+    logger.info("Quy tắc nhắc mặc định: thêm %s, đã có sẵn %s.", created, len(default_rules(settings)) - created)
+
+
 async def _seed_sample_holidays(db: AsyncDatabase, settings: Settings) -> None:
     """Thêm các ngày lễ cố định theo dương lịch của năm hiện tại (theo múi giờ công ty); bỏ qua ngày đã có."""
     holidays = HolidayRepository(db)
@@ -126,6 +141,7 @@ async def run_seed() -> int:
         if not await _seed_admin(db, settings):
             return 1
         await _seed_default_schedule(db, settings)
+        await _seed_notification_rules(db, settings)
         if settings.seed_sample_holidays:
             await _seed_sample_holidays(db, settings)
         return 0
