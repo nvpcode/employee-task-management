@@ -37,5 +37,10 @@ Thumbs.db
 data/
 *.log
 
+# --- Sao lưu và chứng chỉ TLS (không commit) ---
+backups/
+infra/certs/
+infra/certbot-www/
+
 # --- Local tooling artifacts (regenerated) ---
 graphify-out/

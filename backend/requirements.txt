@@ -9,3 +9,4 @@ email-validator>=2.2
 tzdata>=2024.1  # dữ liệu múi giờ cho zoneinfo: Windows và image python:slim không có sẵn
 
 celery[redis]>=5.4,<6
+redis>=5.0  # rate limit (core/rate_limit.py); celery[redis] cũng kéo theo nhưng khai báo rõ vì dùng trực tiếp

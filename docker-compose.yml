@@ -28,6 +28,11 @@ services:
     build: ./backend
     restart: unless-stopped
     env_file: .env
+    environment:
+      # Uvicorn chỉ tin X-Forwarded-For từ IP trong danh sách này (mặc định chỉ 127.0.0.1, mà Nginx là container khác).
+      # Đặt "*" an toàn vì backend KHÔNG publish cổng ra ngoài và Nginx ghi đè X-Forwarded-For bằng IP thật.
+      # Thiếu dòng này mọi người dùng chung một IP (của Nginx) và rate limit theo IP sẽ chặn cả công ty.
+      FORWARDED_ALLOW_IPS: "*"
     depends_on:
       mongo:
         condition: service_healthy

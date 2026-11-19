@@ -11,9 +11,12 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', label: 'Hôm nay' },
   { to: '/leaves', label: 'Nghỉ phép' },
+  { to: '/dashboard', label: 'Tổng quan', roles: ['ADMIN', 'HR', 'MANAGER'] },
   { to: '/team', label: 'Nhóm hôm nay', roles: ['ADMIN', 'HR', 'MANAGER'] },
   { to: '/tasks', label: 'Công việc', roles: ['ADMIN', 'HR', 'MANAGER'] },
   { to: '/employees', label: 'Nhân viên', roles: ['ADMIN', 'HR', 'MANAGER'] },
   { to: '/departments', label: 'Phòng ban', roles: ['ADMIN', 'HR'] },
   { to: '/settings/calendar', label: 'Lịch & ngày lễ', roles: ['ADMIN', 'HR'] },
+  { to: '/notifications', label: 'Nhật ký email', roles: ['ADMIN', 'MANAGER'] },
+  { to: '/audit', label: 'Nhật ký hệ thống', roles: ['ADMIN'] },
 ]

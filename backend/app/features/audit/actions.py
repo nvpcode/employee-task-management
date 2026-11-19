@@ -16,5 +16,8 @@ LEAVE_APPROVE = "leave.approve"
 LEAVE_REJECT = "leave.reject"
 LEAVE_CANCEL = "leave.cancel"
 
+NOTIFICATION_RULE_UPDATE = "notification_rule.update"  # Admin bật/tắt hoặc đổi giờ một quy tắc nhắc (spec §11.1: log cấu hình email)
+NOTIFICATION_RETRY = "notification.retry"  # Admin đặt lại một thông báo thất bại để gửi lại
+
 TASK_CREATE = "task.create"
 TASK_UPDATE = "task.update"  # chỉ khi sửa nội dung/giao lại; cập nhật tiến độ (trạng thái, tick checklist) không ghi audit

@@ -13,6 +13,7 @@ from app.db.client import get_db
 from app.features.auth.cookies import clear_auth_cookies, set_auth_cookies
 from app.features.auth.deps import get_auth_service, get_current_user
 from app.features.auth.mappers import to_me_out
+from app.features.auth.rate_limits import change_password_limit, login_email_limit, login_ip_limit
 from app.features.auth.schemas import ChangePasswordRequest, LoginRequest, MeOut
 from app.features.auth.service import AuthService
 from app.features.employees.repository import EmployeeRepository
@@ -25,7 +26,7 @@ AppSettings = Annotated[Settings, Depends(get_settings)]
 CurrentUser = Annotated[AuthUser, Depends(get_current_user)]
 
 
-@router.post("/login", response_model=MeOut)
+@router.post("/login", response_model=MeOut, dependencies=[Depends(login_ip_limit), Depends(login_email_limit)])
 async def login(
     body: LoginRequest, request: Request, response: Response, service: Service, settings: AppSettings
 ) -> MeOut:
@@ -55,7 +56,7 @@ async def me(user: CurrentUser, db: Annotated[AsyncDatabase, Depends(get_db)]) -
     return to_me_out(employee)
 
 
-@router.post("/change-password", response_model=MeOut)
+@router.post("/change-password", response_model=MeOut, dependencies=[Depends(change_password_limit)])
 async def change_password(
     body: ChangePasswordRequest,
     response: Response,

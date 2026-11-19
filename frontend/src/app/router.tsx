@@ -2,8 +2,11 @@ import { createBrowserRouter } from 'react-router-dom'
 
 import { AppShell } from '@/components/layout/AppShell'
 import { RequireAuth, RequireRole } from '@/features/auth'
+import { AuditPage } from '@/pages/AuditPage'
 import { CalendarSettingsPage } from '@/pages/CalendarSettingsPage'
 import { ChangePasswordPage } from '@/pages/ChangePasswordPage'
+import { DashboardPage } from '@/pages/DashboardPage'
+import { NotificationsPage } from '@/pages/NotificationsPage'
 import { TasksPage } from '@/pages/TasksPage'
 import { TeamPage } from '@/pages/TeamPage'
 import { TodayPage } from '@/pages/TodayPage'
@@ -31,10 +34,19 @@ export const router = createBrowserRouter([
           {
             element: <RequireRole roles={['ADMIN', 'HR', 'MANAGER']} />,
             children: [
+              { path: '/dashboard', element: <DashboardPage /> },
               { path: '/team', element: <TeamPage /> },
               { path: '/tasks', element: <TasksPage /> },
               { path: '/employees', element: <EmployeesPage /> },
             ],
+          },
+          {
+            element: <RequireRole roles={['ADMIN', 'MANAGER']} />,
+            children: [{ path: '/notifications', element: <NotificationsPage /> }],
+          },
+          {
+            element: <RequireRole roles={['ADMIN']} />,
+            children: [{ path: '/audit', element: <AuditPage /> }],
           },
           {
             element: <RequireRole roles={['ADMIN', 'HR']} />,

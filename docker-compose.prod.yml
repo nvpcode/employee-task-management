@@ -1,0 +1,49 @@
+# MẪU override production — CHƯA chạy thử với chứng chỉ thật. Dùng cùng file gốc:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Cần Docker Compose >= 2.24 (cú pháp `!reset`). Bắt buộc đặt FRONTEND_BASE_URL=https://<tên miền> trong .env.
+# Hướng dẫn đầy đủ: README mục "Triển khai production (HTTPS)".
+
+services:
+  # Reverse proxy duy nhất ra Internet: cổng 80 (chuyển hướng + ACME) và 443 (HTTPS).
+  proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infra/nginx/nginx.prod.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infra/certs:/etc/nginx/certs:ro        # fullchain.pem + privkey.pem, không commit
+      - ./infra/certbot-www:/var/www/certbot:ro  # thư mục webroot cho thử thách ACME
+
+  backend:
+    environment:
+      APP_ENV: production
+      COOKIE_SECURE: "true"   # cookie phiên/CSRF chỉ gửi qua HTTPS
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:?Đặt FRONTEND_BASE_URL=https://<tên miền> trong .env}
+      EMAIL_REDIRECT_TO: ""   # production gửi email cho người nhận thật
+    ports: !reset []
+
+  worker:
+    environment:
+      APP_ENV: production
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:?Đặt FRONTEND_BASE_URL=https://<tên miền> trong .env}
+      EMAIL_REDIRECT_TO: ""
+
+  beat:
+    environment:
+      APP_ENV: production
+
+  # Frontend chỉ còn truy cập được qua proxy (không publish cổng 8080 ra ngoài).
+  frontend:
+    ports: !reset []
+
+  # Mongo và Redis vốn không publish cổng ở file gốc; khai báo lại để rõ ý định: tuyệt đối không mở ra ngoài.
+  mongo:
+    ports: !reset []
+
+  redis:
+    ports: !reset []

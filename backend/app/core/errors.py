@@ -23,12 +23,14 @@ class AppError(Exception):
         code: str,
         message: str,
         details: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         super().__init__(message)
         self.status_code = status_code
         self.code = code
         self.message = message
         self.details = details or {}
+        self.headers = headers  # header phản hồi kèm theo (ví dụ `Retry-After` của 429)
 
 
 def unauthenticated(message: str = "Bạn chưa đăng nhập hoặc phiên đã hết hạn.") -> AppError:
@@ -81,12 +83,25 @@ def account_locked(locked_until_iso: str) -> AppError:
     )
 
 
+def rate_limited(retry_after: int) -> AppError:
+    """Vượt giới hạn tần suất. Thông báo chung, không nói giới hạn theo IP hay theo tài khoản (không lộ tài khoản có tồn tại)."""
+    return AppError(
+        429,
+        "RATE_LIMITED",
+        f"Bạn thao tác quá nhanh. Vui lòng thử lại sau {retry_after} giây.",
+        {"retry_after_seconds": retry_after},
+        headers={"Retry-After": str(retry_after)},
+    )
+
+
 def _error_body(code: str, message: str, details: dict[str, Any] | None = None) -> dict[str, Any]:
     return {"code": code, "message": message, "details": details or {}}
 
 
 async def _handle_app_error(_: Request, exc: AppError) -> JSONResponse:
-    return JSONResponse(_error_body(exc.code, exc.message, exc.details), status_code=exc.status_code)
+    return JSONResponse(
+        _error_body(exc.code, exc.message, exc.details), status_code=exc.status_code, headers=exc.headers
+    )
 
 
 async def _handle_validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:

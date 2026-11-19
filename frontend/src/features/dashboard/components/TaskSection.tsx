@@ -1,0 +1,60 @@
+import { AlertCircleIcon } from '@/components/ui/icons'
+import { StatusLabel } from '@/components/ui/StatusLabel'
+
+import type { TaskSummary } from '../types'
+import { DistributionRow } from './DistributionRow'
+import { TaskGroupList } from './TaskGroupList'
+import { TASK_STATUS_META, TASK_STATUS_ORDER } from './task-status-meta'
+
+/** Phần công việc: phân bổ theo trạng thái, số quá hạn, rồi theo phòng ban và người phụ trách. Phản ánh tình hình hiện tại. */
+export function TaskSection({ data }: { data: TaskSummary }) {
+  const { totals } = data
+
+  return (
+    <section aria-labelledby="dashboard-tasks" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 id="dashboard-tasks" className="text-heading font-semibold text-ink">
+          Công việc
+        </h2>
+        <p className="text-label text-ink-muted tabular-nums">
+          {totals.total === 0 ? 'Chưa có công việc nào trong phạm vi.' : `${totals.total} công việc trong phạm vi`}
+        </p>
+      </div>
+
+      {totals.total > 0 && (
+        <>
+          <ul className="flex flex-col">
+            {TASK_STATUS_ORDER.map((status) => {
+              const meta = TASK_STATUS_META[status]
+              return (
+                <DistributionRow
+                  key={status}
+                  tone={meta.tone}
+                  icon={meta.icon}
+                  label={meta.label}
+                  count={totals[status]}
+                  total={totals.total}
+                />
+              )
+            })}
+          </ul>
+          <p className="flex flex-wrap items-center gap-2 text-label text-ink">
+            {totals.overdue > 0 ? (
+              <StatusLabel tone="danger" icon={<AlertCircleIcon className="size-4" />}>
+                Quá hạn
+              </StatusLabel>
+            ) : null}
+            <span className="tabular-nums">
+              {totals.overdue > 0
+                ? `${totals.overdue} việc còn phải làm đã quá hạn`
+                : 'Không có việc nào quá hạn.'}
+            </span>
+          </p>
+        </>
+      )}
+
+      <TaskGroupList title="Theo phòng ban" rows={data.by_department} emptyMessage="Chưa có dữ liệu theo phòng ban." />
+      <TaskGroupList title="Theo người phụ trách" rows={data.by_assignee} emptyMessage="Chưa có dữ liệu theo người." />
+    </section>
+  )
+}

@@ -57,13 +57,24 @@ _INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("idempotency_key", ASCENDING)], unique=True, name="uq_idempotency_key"),
         IndexModel([("business_date", ASCENDING), ("status", ASCENDING)], name="ix_date_status"),
         IndexModel([("status", ASCENDING), ("created_at", ASCENDING)], name="ix_status_created"),
+        # Phạm vi của quản lý: thông báo gửi cho họ hoặc nhắc tới nhân viên trực tiếp (multikey trên `employee_ids`).
+        IndexModel([("recipient_id", ASCENDING), ("business_date", DESCENDING)], name="ix_recipient_date"),
+        IndexModel([("employee_ids", ASCENDING), ("business_date", DESCENDING)], name="ix_employees_date"),
     ],
     collections.LOGIN_LOGS: [
         IndexModel([("user_id", ASCENDING), ("logged_in_at", DESCENDING)], name="ix_user_time"),
+        # Màn xem nhật ký đăng nhập (ADMIN): mới nhất trước, lọc theo kết quả hoặc email.
+        IndexModel([("logged_in_at", DESCENDING)], name="ix_logged_in_at"),
+        IndexModel([("success", ASCENDING), ("logged_in_at", DESCENDING)], name="ix_success_time"),
+        IndexModel([("email", ASCENDING), ("logged_in_at", DESCENDING)], name="ix_email_time"),
     ],
     collections.AUDIT_LOGS: [
         IndexModel([("created_at", DESCENDING)], name="ix_created_at"),
         IndexModel([("actor_id", ASCENDING)], name="ix_actor"),
+        # Màn xem nhật ký thay đổi (ADMIN): lọc theo hành động, tài nguyên, người thực hiện, luôn sắp mới nhất trước.
+        IndexModel([("action", ASCENDING), ("created_at", DESCENDING)], name="ix_action_time"),
+        IndexModel([("resource", ASCENDING), ("resource_id", ASCENDING), ("created_at", DESCENDING)], name="ix_resource_time"),
+        IndexModel([("actor_id", ASCENDING), ("created_at", DESCENDING)], name="ix_actor_time"),
     ],
 }
 

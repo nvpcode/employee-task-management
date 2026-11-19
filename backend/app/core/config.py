@@ -62,6 +62,16 @@ class Settings(BaseSettings):
     login_max_failed_attempts: int = 5
     login_lock_minutes: int = 15
 
+    # Rate limit bằng Redis, cửa sổ cố định (spec §11.1). Redis lỗi thì cho qua (fail-open, xem core/rate_limit.py).
+    # Hạn mức theo IP đặt rộng vì cả văn phòng có thể dùng chung một IP (NAT) và cùng đăng nhập quanh 09:00.
+    rate_limit_enabled: bool = True
+    rate_limit_login_ip_max: int = 60
+    rate_limit_login_ip_window_seconds: int = 60
+    rate_limit_login_email_max: int = 10  # theo email, chặn dò mật khẩu một tài khoản từ nhiều IP
+    rate_limit_login_email_window_seconds: int = 300
+    rate_limit_change_password_max: int = 5  # theo tài khoản đang đăng nhập (không có phiên thì theo IP)
+    rate_limit_change_password_window_seconds: int = 300
+
     # Dữ liệu khởi tạo bởi `python -m app.cli.seed` (spec §13.2)
     seed_admin_email: str | None = None
     seed_admin_password: str | None = None

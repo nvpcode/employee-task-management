@@ -308,8 +308,14 @@ Celery Beat ─────┤ lịch kiểm tra
 | GET | `/api/v1/daily-checkins/team-status` | Manager/HR/Admin | Ai đã/chưa xác nhận trong ngày kèm tổng hợp (trạng thái suy ra, không chỉ bản ghi đã có) |
 | GET | `/api/v1/reports/checkin-summary` | Manager/HR/Admin | Tổng hợp check-in |
 | GET | `/api/v1/reports/task-summary` | Manager/HR/Admin | Tổng hợp tiến độ task |
-| GET | `/api/v1/notifications` | Manager/Admin | Lịch sử gửi email theo phạm vi quyền |
-| GET/PATCH | `/api/v1/settings/reminders` | Admin | Xem/cập nhật quy tắc nhắc |
+| GET | `/api/v1/notifications` | Manager/Admin | Lịch sử gửi email theo phạm vi quyền (Manager: người nhận hoặc người được nhắc là mình/nhân viên trực tiếp; HR không xem) |
+| GET | `/api/v1/notifications/summary` | Manager/Admin | Đếm theo trạng thái gửi cho báo cáo reminder (spec §10.1) |
+| POST | `/api/v1/notifications/{id}/retry` | Admin | Gửi lại thông báo `failed` (đặt về `pending`; Beat tự đưa vào hàng đợi); ghi audit |
+| GET | `/api/v1/notification-rules` | Admin | Xem quy tắc nhắc |
+| PATCH | `/api/v1/notification-rules/{code}` | Admin | Bật/tắt hoặc đổi giờ một quy tắc (không đổi `code`, `level`, `recipient_policy`); ghi audit, Beat áp dụng trong vòng một phút |
+| GET | `/api/v1/audit-logs` | Admin | Nhật ký thay đổi dữ liệu: lọc người thực hiện, hành động, tài nguyên, khoảng ngày nghiệp vụ; trường nhạy cảm bị che khi trả ra |
+| GET | `/api/v1/audit-logs/actions` | Admin | Danh mục hành động kèm nhãn tiếng Việt để dựng ô lọc |
+| GET | `/api/v1/login-logs` | Admin | Nhật ký đăng nhập: lọc email, kết quả, khoảng ngày |
 | GET/POST | `/api/v1/leaves` | Theo quyền | Yêu cầu/xem nghỉ phép |
 | POST | `/api/v1/leaves/{id}/approve` | HR/Manager | Duyệt nghỉ phép (quản lý trực tiếp hoặc HR/ADMIN) |
 | POST | `/api/v1/leaves/{id}/reject` | HR/Manager | Từ chối nghỉ phép |
