@@ -61,6 +61,13 @@ _INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("recipient_id", ASCENDING), ("business_date", DESCENDING)], name="ix_recipient_date"),
         IndexModel([("employee_ids", ASCENDING), ("business_date", DESCENDING)], name="ix_employees_date"),
     ],
+    collections.PASSWORD_RESETS: [
+        # Tra token theo băm; unique để hai token không bao giờ trùng băm.
+        IndexModel([("token_hash", ASCENDING)], unique=True, name="uq_token_hash"),
+        IndexModel([("employee_id", ASCENDING), ("used_at", ASCENDING)], name="ix_employee_used"),
+        # TTL: MongoDB tự xóa bản ghi sau `expires_at` (độ trễ dọn tối đa ~60 giây); tính hợp lệ vẫn do truy vấn kiểm tra.
+        IndexModel([("expires_at", ASCENDING)], expireAfterSeconds=0, name="ttl_expires_at"),
+    ],
     collections.LOGIN_LOGS: [
         IndexModel([("user_id", ASCENDING), ("logged_in_at", DESCENDING)], name="ix_user_time"),
         # Màn xem nhật ký đăng nhập (ADMIN): mới nhất trước, lọc theo kết quả hoặc email.

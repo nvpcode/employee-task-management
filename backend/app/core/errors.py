@@ -83,6 +83,15 @@ def account_locked(locked_until_iso: str) -> AppError:
     )
 
 
+def invalid_reset_token() -> AppError:
+    """Token đặt lại mật khẩu sai/hết hạn/đã dùng: một lỗi chung duy nhất để kẻ dò không biết token từng tồn tại hay không."""
+    return AppError(
+        400,
+        "INVALID_RESET_TOKEN",
+        "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu liên kết mới.",
+    )
+
+
 def rate_limited(retry_after: int) -> AppError:
     """Vượt giới hạn tần suất. Thông báo chung, không nói giới hạn theo IP hay theo tài khoản (không lộ tài khoản có tồn tại)."""
     return AppError(

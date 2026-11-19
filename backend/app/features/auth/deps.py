@@ -22,6 +22,9 @@ from app.features.audit import AuditLogger
 from app.features.auth.cookies import ACCESS_COOKIE
 from app.features.auth.login_log_repository import LoginLogRepository
 from app.features.auth.mappers import to_auth_user
+from app.features.auth.password_reset_repository import PasswordResetRepository
+from app.features.auth.password_reset_service import PasswordResetService
+from app.features.auth.reset_email import ResetEmailSender, deliver_reset_email
 from app.features.auth.service import AuthService
 from app.features.employees.repository import EmployeeRepository
 from app.features.employees.schemas import EmploymentStatus
@@ -73,3 +76,13 @@ def require_roles(*roles: Role) -> Callable[..., Coroutine[Any, Any, AuthUser]]:
 def get_auth_service(db: Db, settings: AppSettings) -> AuthService:
     """Ghép `AuthService` với các repository dùng cùng một database."""
     return AuthService(EmployeeRepository(db), LoginLogRepository(db), AuditLogger(db), settings)
+
+
+def get_password_reset_service(db: Db, settings: AppSettings) -> PasswordResetService:
+    """Ghép `PasswordResetService` với các repository dùng cùng một database."""
+    return PasswordResetService(EmployeeRepository(db), PasswordResetRepository(db), AuditLogger(db), settings)
+
+
+def get_reset_email_sender() -> ResetEmailSender:
+    """Hàm gửi email đặt lại mật khẩu; tách thành dependency để test thay bằng bản giả (không gửi SMTP thật)."""
+    return deliver_reset_email

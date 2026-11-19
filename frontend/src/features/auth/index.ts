@@ -1,6 +1,8 @@
 /** Mặt tiền của feature auth: bên ngoài chỉ import từ đây. */
 export { ChangePasswordForm } from './components/ChangePasswordForm'
+export { ForgotPasswordForm } from './components/ForgotPasswordForm'
 export { LoginForm } from './components/LoginForm'
+export { ResetPasswordForm } from './components/ResetPasswordForm'
 export { useCurrentUser, useMe, useSignOut } from './hooks'
 export { RequireAuth } from './RequireAuth'
 export { RequireRole } from './RequireRole'

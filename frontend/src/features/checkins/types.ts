@@ -66,3 +66,41 @@ export interface TeamFilters {
   status: CheckinStatus | ''
   q: string
 }
+
+/** Một mục checklist tại thời điểm xác nhận (khớp `SnapshotChecklistItem` ở backend). */
+export interface SnapshotChecklistItem {
+  title: string
+  done: boolean
+}
+
+/** Task tại thời điểm xác nhận; không đổi khi task bị sửa về sau. `status`/`priority` là chuỗi thô của backend. */
+export interface SnapshotTask {
+  task_id: string
+  title: string
+  status: string
+  priority: string
+  due_date: string | null
+  checklist: SnapshotChecklistItem[]
+}
+
+/** Một lần xác nhận trong lịch sử (khớp `CheckinOut`). Chỉ có `on_time`/`late` vì ngày khác không có bản ghi. */
+export interface CheckinRecord {
+  id: string
+  employee_id: string
+  employee_name: string | null
+  /** `YYYY-MM-DD`. */
+  business_date: string
+  status: CheckinStatus
+  confirmed_at: string
+  deadline_at: string
+  note: string | null
+  tasks: SnapshotTask[]
+}
+
+export interface HistoryFilters {
+  /** `YYYY-MM-DD`. */
+  from: string
+  to: string
+  /** Rỗng = toàn bộ phạm vi quyền của người xem. */
+  employeeId: string
+}

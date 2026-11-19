@@ -1,6 +1,6 @@
 import { apiRequest } from '@/lib/api/client'
 
-import type { ChangePasswordPayload, LoginPayload, Me } from './types'
+import type { ChangePasswordPayload, ForgotPasswordPayload, LoginPayload, Me, ResetPasswordPayload } from './types'
 
 /** Đăng nhập; thành công thì backend đặt cookie phiên và trả thông tin người dùng. */
 export function login(payload: LoginPayload): Promise<Me> {
@@ -18,4 +18,14 @@ export function fetchMe(signal?: AbortSignal): Promise<Me> {
 
 export function changePassword(payload: ChangePasswordPayload): Promise<Me> {
   return apiRequest<Me>('/auth/change-password', { method: 'POST', body: payload })
+}
+
+/** Yêu cầu gửi liên kết đặt lại mật khẩu. Backend luôn trả 202 với thông điệp chung (không lộ email có tồn tại). */
+export function forgotPassword(payload: ForgotPasswordPayload): Promise<{ message: string }> {
+  return apiRequest<{ message: string }>('/auth/forgot-password', { method: 'POST', body: payload })
+}
+
+/** Đặt mật khẩu mới bằng token trong email; thành công trả 204 và KHÔNG đăng nhập hộ. */
+export function resetPassword(payload: ResetPasswordPayload): Promise<void> {
+  return apiRequest<void>('/auth/reset-password', { method: 'POST', body: payload })
 }

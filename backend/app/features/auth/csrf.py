@@ -12,7 +12,11 @@ from app.core.errors import csrf_failed
 from app.features.auth.cookies import ACCESS_COOKIE, CSRF_COOKIE, CSRF_HEADER
 
 _SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
-_EXEMPT_PATHS = frozenset({"/api/v1/auth/login"})  # đăng nhập chưa có mã CSRF; cookie cũ (nếu có) sẽ bị ghi đè
+# Các endpoint công khai chưa có mã CSRF và không dựa vào cookie phiên (đăng nhập sẽ ghi đè cookie cũ; quên/đặt lại
+# mật khẩu chỉ nhận token trong body). Miễn ở đây để người còn cookie phiên hỏng/hết hạn vẫn khôi phục được mật khẩu.
+_EXEMPT_PATHS = frozenset(
+    {"/api/v1/auth/login", "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password"}
+)
 
 
 async def csrf_protect(request: Request) -> None:

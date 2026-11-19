@@ -10,6 +10,7 @@ export interface NavItem {
 /** Menu điều hướng chính. Thêm trang mới: thêm một dòng ở đây và một route ở `app/router.tsx`. */
 export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', label: 'Hôm nay' },
+  { to: '/history', label: 'Lịch sử' },
   { to: '/leaves', label: 'Nghỉ phép' },
   { to: '/dashboard', label: 'Tổng quan', roles: ['ADMIN', 'HR', 'MANAGER'] },
   { to: '/team', label: 'Nhóm hôm nay', roles: ['ADMIN', 'HR', 'MANAGER'] },

@@ -1,12 +1,12 @@
 import { PageHeader } from '@/components/ui/PageHeader'
-import { DepartmentListView } from '@/features/departments'
+import { DepartmentsView } from '@/features/departments'
 
-/** Trang danh sách phòng ban (HR/ADMIN). */
+/** Trang phòng ban (HR/ADMIN): xem, thêm, sửa tên, lưu trữ. Form nằm trong cùng trang. */
 export function DepartmentsPage() {
   return (
     <>
-      <PageHeader title="Phòng ban" description="Danh sách phòng ban của công ty." />
-      <DepartmentListView />
+      <PageHeader title="Phòng ban" description="Quản lý phòng ban của công ty." />
+      <DepartmentsView />
     </>
   )
 }

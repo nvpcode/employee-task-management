@@ -38,3 +38,26 @@ class MeOut(BaseModel):
     role: Role
     department_id: str | None
     must_change_password: bool
+
+
+class ForgotPasswordRequest(BaseModel):
+    """Yêu cầu gửi liên kết đặt lại mật khẩu. Không dùng `EmailStr` để định dạng sai cũng nhận cùng phản hồi chung."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    email: str = Field(min_length=1, max_length=254)
+
+
+class ResetPasswordRequest(BaseModel):
+    """Đặt mật khẩu mới bằng token từ email. Chính sách mật khẩu kiểm tra ở service; token chỉ giới hạn độ dài."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    token: str = Field(min_length=1, max_length=256)
+    new_password: str = Field(min_length=1, max_length=128)
+
+
+class MessageOut(BaseModel):
+    """Phản hồi chỉ có một thông điệp (dùng cho luồng quên mật khẩu)."""
+
+    message: str

@@ -12,6 +12,7 @@ ACTION_LABELS: dict[str, str] = {
     actions.DEPARTMENT_CREATE: "Tạo phòng ban",
     actions.DEPARTMENT_UPDATE: "Cập nhật phòng ban",
     actions.PASSWORD_CHANGE: "Đổi mật khẩu",
+    actions.PASSWORD_RESET: "Đặt lại mật khẩu qua email",
     actions.SCHEDULE_CREATE: "Tạo lịch làm việc",
     actions.SCHEDULE_UPDATE: "Cập nhật lịch làm việc",
     actions.HOLIDAY_CREATE: "Thêm ngày nghỉ lễ",

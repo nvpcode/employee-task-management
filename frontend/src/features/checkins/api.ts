@@ -1,8 +1,8 @@
 import { apiRequest } from '@/lib/api/client'
 
-import type { PageParams } from '@/types/api'
+import type { Page, PageParams } from '@/types/api'
 
-import type { ConfirmResult, TeamFilters, TeamStatus, Today } from './types'
+import type { CheckinRecord, ConfirmResult, HistoryFilters, TeamFilters, TeamStatus, Today } from './types'
 
 /** Trạng thái check-in hôm nay của chính mình, hạn xác nhận và các task đang có hiệu lực. */
 export function fetchToday(signal?: AbortSignal): Promise<Today> {
@@ -25,6 +25,24 @@ export function fetchTeamStatus(
       business_date: filters.date,
       status: filters.status,
       q: filters.q.trim(),
+      page: page.page,
+      limit: page.limit,
+    },
+    signal,
+  })
+}
+
+/** Lịch sử xác nhận, mới nhất trước. Chỉ có ngày đã xác nhận; phạm vi người xem do backend quyết định theo vai trò. */
+export function fetchHistory(
+  filters: HistoryFilters,
+  page: PageParams,
+  signal?: AbortSignal,
+): Promise<Page<CheckinRecord>> {
+  return apiRequest<Page<CheckinRecord>>('/daily-checkins/history', {
+    query: {
+      from_date: filters.from,
+      to_date: filters.to,
+      employee_id: filters.employeeId,
       page: page.page,
       limit: page.limit,
     },

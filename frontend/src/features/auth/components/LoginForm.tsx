@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { Button } from '@/components/ui/Button'
 import { InlineAlert } from '@/components/ui/InlineAlert'
@@ -16,7 +16,7 @@ function describeLoginError(error: unknown): { message: string; hint: string } {
     return { message, hint: 'Hãy thử lại sau ít phút, hoặc liên hệ quản trị viên để được mở khóa.' }
   }
   if (error instanceof ApiError && error.code === 'INVALID_CREDENTIALS') {
-    return { message, hint: 'Kiểm tra lại email và mật khẩu. Nếu quên mật khẩu, hãy liên hệ bộ phận Nhân sự.' }
+    return { message, hint: 'Kiểm tra lại email và mật khẩu. Nếu quên mật khẩu, hãy dùng liên kết "Quên mật khẩu?" bên dưới.' }
   }
   return { message, hint: 'Nếu lỗi tiếp diễn, hãy liên hệ quản trị viên.' }
 }
@@ -59,6 +59,9 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
       <Button type="submit" loading={login.isPending} disabled={!email || !password}>
         Đăng nhập
       </Button>
+      <Link to="/forgot-password" className="inline-flex min-h-11 items-center self-start text-label text-accent underline underline-offset-2">
+        Quên mật khẩu?
+      </Link>
     </form>
   )
 }

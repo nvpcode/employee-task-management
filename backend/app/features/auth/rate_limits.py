@@ -35,6 +35,11 @@ async def _session_user_key(request: Request, settings: Settings) -> str | None:
     return await ip_key(request, settings)
 
 
+async def _forgot_email_key(request: Request, settings: Settings) -> str | None:
+    """Khóa theo email trong body của `forgot-password` (đã băm). Áp cho mọi email, kể cả không tồn tại, để không lộ tài khoản."""
+    return await _login_email_key(request, settings)
+
+
 login_ip_limit = rate_limit(
     "login_ip",
     ip_key,
@@ -54,4 +59,25 @@ change_password_limit = rate_limit(
     _session_user_key,
     limit=lambda s: s.rate_limit_change_password_max,
     window=lambda s: s.rate_limit_change_password_window_seconds,
+)
+
+forgot_password_ip_limit = rate_limit(
+    "forgot_password_ip",
+    ip_key,
+    limit=lambda s: s.rate_limit_forgot_ip_max,
+    window=lambda s: s.rate_limit_forgot_ip_window_seconds,
+)
+
+forgot_password_email_limit = rate_limit(
+    "forgot_password_email",
+    _forgot_email_key,
+    limit=lambda s: s.rate_limit_forgot_email_max,
+    window=lambda s: s.rate_limit_forgot_email_window_seconds,
+)
+
+reset_password_ip_limit = rate_limit(
+    "reset_password_ip",
+    ip_key,
+    limit=lambda s: s.rate_limit_reset_ip_max,
+    window=lambda s: s.rate_limit_reset_ip_window_seconds,
 )

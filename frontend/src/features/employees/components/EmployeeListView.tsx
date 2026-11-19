@@ -9,19 +9,30 @@ import { getErrorMessage } from '@/lib/api/errors'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
 
 import { useEmployees } from '../hooks'
-import type { EmploymentStatus } from '../types'
+import type { Employee, EmploymentStatus } from '../types'
+import { useOrgNames } from '../use-org-names'
 import { EmployeeRows } from './EmployeeRows'
 import { EmployeeTable } from './EmployeeTable'
 
 const PAGE_SIZE = 20
 
+interface EmployeeListViewProps {
+  /** HR/ADMIN: hiện nút "Thêm nhân viên", nút "Sửa" từng dòng và cột phòng ban/quản lý. */
+  canManage: boolean
+  /** Thông báo kết quả của lần tạo/sửa vừa xong. */
+  notice: string | null
+  onCreate: () => void
+  onEdit: (employee: Employee) => void
+}
+
 /** Danh sách nhân viên có tìm kiếm, lọc trạng thái và phân trang. Bảng cho màn hình rộng, hàng xếp chồng cho điện thoại. */
-export function EmployeeListView() {
+export function EmployeeListView({ canManage, notice, onCreate, onEdit }: EmployeeListViewProps) {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<EmploymentStatus | ''>('')
   const [page, setPage] = useState(1)
   const debouncedSearch = useDebouncedValue(search)
   const hasFilters = search.trim() !== '' || status !== ''
+  const names = useOrgNames(canManage)
 
   const { data, error, isPending, refetch } = useEmployees(
     { q: debouncedSearch, status },
@@ -36,6 +47,16 @@ export function EmployeeListView() {
 
   return (
     <section>
+      {notice && (
+        <p role="status" className="mb-4 max-w-prose rounded-md bg-success-soft px-3 py-2.5 text-label font-medium text-success">
+          {notice}
+        </p>
+      )}
+      {canManage && (
+        <div className="mb-4">
+          <Button onClick={onCreate}>Thêm nhân viên</Button>
+        </div>
+      )}
       <div className="mb-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem]">
         <TextField
           label="Tìm kiếm"
@@ -73,6 +94,8 @@ export function EmployeeListView() {
               <Button variant="secondary" onClick={clearFilters}>
                 Xóa bộ lọc
               </Button>
+            ) : canManage ? (
+              <Button onClick={onCreate}>Thêm nhân viên đầu tiên</Button>
             ) : undefined
           }
         />
@@ -82,10 +105,10 @@ export function EmployeeListView() {
             {data.total} nhân viên
           </p>
           <div className="hidden md:block">
-            <EmployeeTable employees={data.items} />
+            <EmployeeTable employees={data.items} names={canManage ? names : undefined} onEdit={canManage ? onEdit : undefined} />
           </div>
           <div className="md:hidden">
-            <EmployeeRows employees={data.items} />
+            <EmployeeRows employees={data.items} names={canManage ? names : undefined} onEdit={canManage ? onEdit : undefined} />
           </div>
           <Pagination page={data.page} limit={data.limit} total={data.total} onPageChange={setPage} />
         </>

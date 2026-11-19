@@ -13,3 +13,15 @@ export interface Department {
 export interface DepartmentFilters {
   q: string
 }
+
+/** Dữ liệu tạo phòng ban (khớp `DepartmentCreate`). */
+export interface DepartmentCreateInput {
+  code: string
+  name: string
+}
+
+/** Cập nhật một phần (khớp `DepartmentUpdate`); backend không cho đổi `code`. */
+export interface DepartmentUpdateInput {
+  name?: string
+  is_active?: boolean
+}

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 
-import { changePassword, fetchMe, login, logout } from './api'
+import { changePassword, fetchMe, forgotPassword, login, logout, resetPassword } from './api'
 import type { Me } from './types'
 
 /** Khóa cache của thông tin phiên; mọi nơi cập nhật phiên dùng chung khóa này. */
@@ -57,4 +57,14 @@ export function useChangePassword() {
     mutationFn: changePassword,
     onSuccess: (me) => queryClient.setQueryData(ME_QUERY_KEY, me),
   })
+}
+
+/** Gửi yêu cầu quên mật khẩu (trang công khai, chưa có phiên nên không đụng cache phiên). */
+export function useForgotPassword() {
+  return useMutation({ mutationFn: forgotPassword })
+}
+
+/** Đặt lại mật khẩu bằng token; không đổi cache phiên vì người dùng phải đăng nhập lại. */
+export function useResetPassword() {
+  return useMutation({ mutationFn: resetPassword })
 }

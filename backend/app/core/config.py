@@ -72,6 +72,15 @@ class Settings(BaseSettings):
     rate_limit_change_password_max: int = 5  # theo tài khoản đang đăng nhập (không có phiên thì theo IP)
     rate_limit_change_password_window_seconds: int = 300
 
+    # Quên mật khẩu qua email: hạn token và giới hạn tần suất (không đăng nhập nên theo IP và theo email băm).
+    password_reset_expire_minutes: int = 30
+    rate_limit_forgot_ip_max: int = 10
+    rate_limit_forgot_ip_window_seconds: int = 300
+    rate_limit_forgot_email_max: int = 3  # chặn dội thư vào hộp thư một người
+    rate_limit_forgot_email_window_seconds: int = 900
+    rate_limit_reset_ip_max: int = 10  # chặn dò token
+    rate_limit_reset_ip_window_seconds: int = 300
+
     # Dữ liệu khởi tạo bởi `python -m app.cli.seed` (spec §13.2)
     seed_admin_email: str | None = None
     seed_admin_password: str | None = None

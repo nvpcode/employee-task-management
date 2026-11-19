@@ -3,8 +3,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 
 import type { PageParams } from '@/types/api'
 
-import { confirmCheckin, fetchTeamStatus, fetchToday } from './api'
-import type { TeamFilters } from './types'
+import { confirmCheckin, fetchHistory, fetchTeamStatus, fetchToday } from './api'
+import type { HistoryFilters, TeamFilters } from './types'
 
 export const TODAY_QUERY_KEY = ['checkins', 'today'] as const
 
@@ -55,5 +55,18 @@ export function useTeamStatus(filters: TeamFilters, page: PageParams) {
     queryFn: ({ signal }) => fetchTeamStatus(filters, page, signal),
     placeholderData: keepPreviousData,
     refetchInterval: 60_000,
+  })
+}
+
+/**
+ * Lịch sử xác nhận theo bộ lọc. `enabled` = false khi khoảng ngày chưa hợp lệ để không gọi API với tham số sai.
+ * Giữ dữ liệu cũ trong lúc tải để danh sách không nhấp nháy khi đổi trang/bộ lọc; không tự làm mới vì lịch sử ít đổi.
+ */
+export function useCheckinHistory(filters: HistoryFilters, page: PageParams, enabled: boolean) {
+  return useQuery({
+    queryKey: ['checkins', 'history', filters, page],
+    queryFn: ({ signal }) => fetchHistory(filters, page, signal),
+    placeholderData: keepPreviousData,
+    enabled,
   })
 }

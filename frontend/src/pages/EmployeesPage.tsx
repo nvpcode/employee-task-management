@@ -1,12 +1,12 @@
 import { PageHeader } from '@/components/ui/PageHeader'
-import { EmployeeListView } from '@/features/employees'
+import { EmployeesView } from '@/features/employees'
 
-/** Trang danh sách nhân viên (HR/ADMIN toàn công ty, MANAGER chỉ nhóm của mình). */
+/** Trang nhân viên: HR/ADMIN xem, thêm, sửa; MANAGER chỉ xem nhóm của mình. Form nằm trong cùng trang. */
 export function EmployeesPage() {
   return (
     <>
       <PageHeader title="Nhân viên" description="Danh sách nhân viên bạn được phép xem." />
-      <EmployeeListView />
+      <EmployeesView />
     </>
   )
 }

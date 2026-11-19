@@ -5,6 +5,7 @@ EMPLOYEE_UPDATE = "employee.update"  # gồm đổi quyền và vô hiệu hóa 
 DEPARTMENT_CREATE = "department.create"
 DEPARTMENT_UPDATE = "department.update"
 PASSWORD_CHANGE = "auth.password_change"
+PASSWORD_RESET = "auth.password_reset"
 
 SCHEDULE_CREATE = "schedule.create"
 SCHEDULE_UPDATE = "schedule.update"

@@ -6,6 +6,9 @@ import { AuditPage } from '@/pages/AuditPage'
 import { CalendarSettingsPage } from '@/pages/CalendarSettingsPage'
 import { ChangePasswordPage } from '@/pages/ChangePasswordPage'
 import { DashboardPage } from '@/pages/DashboardPage'
+import { ForgotPasswordPage } from '@/pages/ForgotPasswordPage'
+import { HistoryPage } from '@/pages/HistoryPage'
+import { ResetPasswordPage } from '@/pages/ResetPasswordPage'
 import { NotificationsPage } from '@/pages/NotificationsPage'
 import { TasksPage } from '@/pages/TasksPage'
 import { TeamPage } from '@/pages/TeamPage'
@@ -22,6 +25,9 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
  */
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
+  // Công khai: người quên mật khẩu chưa đăng nhập được nên hai trang này nằm ngoài `RequireAuth`.
+  { path: '/forgot-password', element: <ForgotPasswordPage /> },
+  { path: '/reset-password', element: <ResetPasswordPage /> },
   {
     element: <RequireAuth />,
     children: [
@@ -30,6 +36,7 @@ export const router = createBrowserRouter([
         element: <AppShell />,
         children: [
           { path: '/', element: <TodayPage /> },
+          { path: '/history', element: <HistoryPage /> },
           { path: '/leaves', element: <LeavesPage /> },
           {
             element: <RequireRole roles={['ADMIN', 'HR', 'MANAGER']} />,
