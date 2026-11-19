@@ -78,6 +78,15 @@ components:
     rounded: "{rounded.md}"
     padding: "0 16px"
     height: "44px"
+  button-caution:
+    backgroundColor: "{colors.warning}"
+    textColor: "{colors.surface}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    padding: "0 16px"
+    height: "44px"
+  button-caution-hover:
+    backgroundColor: "{colors.warning-strong}"
   button-ghost:
     textColor: "{colors.ink-muted}"
     typography: "{typography.label}"
